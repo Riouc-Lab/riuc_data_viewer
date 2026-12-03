@@ -16,12 +16,13 @@ function Gradiente({ gradiente }) {
 }
 
 export default function Leyenda({ capas }) {
-    const [abierta, setAbierta] = useState(true);
+    // En pantallas pequeñas empieza cerrada para no tapar el mapa.
+    const [abierta, setAbierta] = useState(() => typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches);
     const conLeyenda = capas.filter((c) => c.clasificacion || c.gradiente || c.estilo?.color);
     if (conLeyenda.length === 0) return null;
 
     return (
-        <div className="max-w-[230px] rounded bg-white/95 p-2 text-xs text-gray-800 shadow">
+        <div className="max-h-[45vh] max-w-[230px] overflow-y-auto rounded bg-white/95 p-2 text-xs text-gray-800 shadow lg:max-h-[60vh]">
             <button type="button" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}
                 className="w-full text-left font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">
                 Leyenda {abierta ? "▾" : "▸"}
