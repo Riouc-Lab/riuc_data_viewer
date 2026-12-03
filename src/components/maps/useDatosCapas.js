@@ -1,4 +1,7 @@
 "use client";
+// Carga la geometría y los datos de cada capa de la ficha y los une.
+// Cada capa carga por su cuenta: si una falla, las demás se siguen mostrando.
+// Estados: "cargando" | "listo" | "error" | "vacio". Nunca rellena con ceros.
 import { useCallback, useEffect, useState } from "react";
 
 class SinDatosError extends Error { }
@@ -34,23 +37,36 @@ async function cargarCapa(capa, signal) {
     return entidades;
 }
 
+const INICIAL = { estado: "cargando", datos: {}, fallidas: [] };
+
 export default function useDatosCapas(capas) {
     const [intento, setIntento] = useState(0);
-    const [resultado, setResultado] = useState({ estado: "cargando", datos: {} });
+    const [resultado, setResultado] = useState(INICIAL);
 
     useEffect(() => {
         const control = new AbortController();
-        Promise.all(capas.map((c) => cargarCapa(c, control.signal).then((e) => [c.id, e])))
-            .then((pares) => setResultado({ estado: "listo", datos: Object.fromEntries(pares) }))
-            .catch((error) => {
-                if (control.signal.aborted) return;
-                setResultado({ estado: error instanceof SinDatosError ? "vacio" : "error", datos: {} });
+        Promise.allSettled(capas.map((c) => cargarCapa(c, control.signal))).then((resultados) => {
+            if (control.signal.aborted) return;
+            const datos = {};
+            const fallidas = [];
+            resultados.forEach((r, i) => {
+                const capa = capas[i];
+                if (r.status === "fulfilled") datos[capa.id] = r.value;
+                else fallidas.push({ id: capa.id, nombre: capa.nombre, sinDatos: r.reason instanceof SinDatosError });
             });
+
+            let estado = "listo";
+            if (fallidas.length === capas.length) {
+                // Fallaron todas: aviso grande. "vacio" solo si todas fallaron por no tener datos.
+                estado = fallidas.every((f) => f.sinDatos) ? "vacio" : "error";
+            }
+            setResultado({ estado, datos, fallidas });
+        });
         return () => control.abort();
     }, [capas, intento]);
 
     const reintentar = useCallback(() => {
-        setResultado({ estado: "cargando", datos: {} });
+        setResultado(INICIAL);
         setIntento((n) => n + 1);
     }, []);
 
