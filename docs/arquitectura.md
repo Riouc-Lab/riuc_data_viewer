@@ -145,3 +145,109 @@ export const indicadorAzuayConfig = {
   },
 };
 ```
+
+### 5.6. Opciones extra de la ficha
+
+Estas opciones salieron de revisar los 3 geovisores actuales con el Pasante 5 (PR #22). Sin ellas no se pueden migrar sin perder contenido.
+
+#### Unir la API con el mapa
+
+Cuando los datos vienen de una API, hay que decir qué campo del GeoJSON corresponde a qué campo de la API, porque no siempre se llaman igual. En Población, el GeoJSON usa `id_prov` y la API usa `id_provincia`:
+
+```js
+datos: {
+  url: "/api/poblacion",
+  union: { geometria: "id_prov", datos: "id_provincia" },
+},
+```
+
+Si solo se necesitan algunas columnas de la API, se ponen en `campos`. Así no se pisan los datos del GeoJSON que tienen el mismo nombre (por ejemplo `nombre` en Cañar):
+
+```js
+union: { geometria: "id_empresa", datos: "id_empresa", campos: ["canton", "parroquia"] },
+```
+
+#### Colorear por rangos o por categorías
+
+- **Rangos:** para números continuos, como habitantes. El `min` entra en el rango y el `max` no, salvo en el último rango.
+- **Categorías:** para valores fijos, como los niveles 1 a 5 de Bellavista.
+
+Lo que no tiene dato (`null`) o no cae en ninguna clase se pinta con `sinDatos`. Nunca se muestra como 0.
+
+```js
+clasificacion: {
+  tipo: "categorias",
+  campo: "color",
+  categorias: [
+    { valor: 1, etiqueta: "Nivel 1 (bajo)", color: "#d73027" },
+    // ... niveles 2 a 5
+  ],
+  sinDatos: { etiqueta: "Datos inconclusos", color: "#9ca3af" },
+},
+```
+
+#### Puntos: círculo o marcador
+
+- Círculo con radio en metros (empresas de Cañar): `estilo: { forma: "circulo", radio: 300 }`
+- Marcador con ícono (UCACUE en Bellavista): `estilo: { forma: "marcador", icono: { url: "/img/...", tamano: [28, 28] } }`
+
+#### Texto fijo sobre cada polígono
+
+Para mostrar siempre el número de cada cuadra, sin hacer clic: `etiqueta: "id_cuadra"`.
+
+#### Popup con lista
+
+Si un campo es un arreglo de textos, como la `descripcion` de las cuadras, se muestra como viñetas:
+
+```js
+popup: [
+  { campo: "nombre", etiqueta: "Cuadra" },
+  { campo: "descripcion", etiqueta: "Descripción", tipo: "lista" },
+],
+```
+
+Para números se puede usar `formato: "numero"` (17.510.643) o `formato: "moneda"` (USD).
+
+#### Capas que no se pueden ver juntas
+
+Las capas con el mismo `grupo` se excluyen: al prender una se apagan las otras. Sirve para los 3 mapas de calor de Bellavista. El título del grupo en el panel se pone en `grupos`:
+
+```js
+grupos: { calor: "Mapas de calor de Bellavista" },
+capas: [
+  { id: "calor-1", tipo: "calor", grupo: "calor", /* ... */ },
+  { id: "calor-2", tipo: "calor", grupo: "calor", /* ... */ },
+],
+```
+
+#### Tablas en el panel
+
+Las tablas que antes se escribían a mano (totales de Población y de Cañar) ahora se calculan con los datos de una capa. Hay cuatro tipos:
+
+- `total`: un solo número. Ej.: población total.
+- `lista`: una fila por elemento. Ej.: habitantes de cada provincia.
+- `conteo`: cuántos hay por grupo. Ej.: empresas por cantón.
+- `suma`: suma de un campo por grupo.
+
+Con `filtro` se toma solo una parte, por ejemplo la zona no delimitada:
+
+```js
+resumen: [
+  { titulo: "Empresas por cantón", capa: "empresas", tipo: "conteo", agruparPor: "canton" },
+  { titulo: "Zona no delimitada", capa: "provincias", tipo: "total",
+    campoValor: "poblacion_prov", filtro: { campo: "id_prov", valor: 25 } },
+],
+```
+
+#### Mapas de calor
+
+`intensidad` dice qué campo usar y entre qué valores va (se pasa a una escala de 0 a 1). `gradiente` define los colores de menor a mayor:
+
+```js
+intensidad: { campo: "nivel", min: 1, max: 5 },
+gradiente: { 0: "#d73027", 0.5: "#fee08b", 1: "#1a9850" },
+```
+
+#### Componentes viejos
+
+`Map.jsx`, `DynamicMap.jsx` y los tres `HeatMapBellavista` siguen en el proyecto mientras las páginas actuales los usen. Se borran cuando terminen de migrarse los 3 geovisores (pasos 5 a 7).
