@@ -1,0 +1,48 @@
+"use client";
+import { useState } from "react";
+import { elementosLeyenda } from "./utilidadesGeovisor";
+
+function Gradiente({ gradiente }) {
+    const paradas = Object.entries(gradiente)
+        .sort((a, b) => Number(a[0]) - Number(b[0]))
+        .map(([p, c]) => `${c} ${Number(p) * 100}%`)
+        .join(", ");
+    return (
+        <div>
+            <div aria-hidden="true" className="h-3 w-full rounded" style={{ background: `linear-gradient(to right, ${paradas})` }} />
+            <div className="flex justify-between"><span>Menor</span><span>Mayor</span></div>
+        </div>
+    );
+}
+
+export default function Leyenda({ capas }) {
+    const [abierta, setAbierta] = useState(true);
+    const conLeyenda = capas.filter((c) => c.clasificacion || c.gradiente || c.estilo?.color);
+    if (conLeyenda.length === 0) return null;
+
+    return (
+        <div className="max-w-[230px] rounded bg-white/95 p-2 text-xs text-gray-800 shadow">
+            <button type="button" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}
+                className="w-full text-left font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">
+                Leyenda {abierta ? "▾" : "▸"}
+            </button>
+            {abierta && conLeyenda.map((capa) => (
+                <div key={capa.id} className="mt-2">
+                    <p className="mb-1 font-medium">{capa.nombre}</p>
+                    {capa.gradiente ? (
+                        <Gradiente gradiente={capa.gradiente} />
+                    ) : (
+                        <ul className="space-y-1">
+                            {(capa.clasificacion ? elementosLeyenda(capa.clasificacion) : [{ etiqueta: capa.nombre, color: capa.estilo.color }]).map((e) => (
+                                <li key={e.etiqueta} className="flex items-center gap-2">
+                                    <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 border border-gray-400" style={{ backgroundColor: e.color }} />
+                                    {e.etiqueta}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+}
