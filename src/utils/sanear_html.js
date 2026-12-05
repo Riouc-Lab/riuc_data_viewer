@@ -42,8 +42,11 @@ export function sanearHtml(html) {
     limpio = limpio.replace(patronAbierto, "");
   }
 
-  // Conserva solo etiquetas permitidas y elimina atributos no seguros
-  return limpio.replace(/<(\/?)([a-zA-Z0-9-]+)([^>]*)>/g, (_, cierre, nombre, attrs) => {
+  // Conserva solo etiquetas permitidas y elimina atributos no seguros.
+  // Todo "<" que no forma una etiqueta completa se escapa: si quedara una etiqueta
+  // sin cerrar al final, el navegador la cerraría con el HTML de la página.
+  return limpio.replace(/<(\/?)([a-zA-Z0-9-]+)([^>]*)>|</g, (coincidencia, cierre, nombre, attrs) => {
+    if (coincidencia === "<") return "&lt;";
     const tag = nombre.toLowerCase();
     if (!ETIQUETAS_PERMITIDAS.has(tag)) return "";
     if (cierre) return `</${tag}>`;
