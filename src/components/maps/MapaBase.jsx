@@ -4,7 +4,7 @@ import "leaflet.fullscreen";
 import "leaflet.fullscreen/dist/Control.FullScreen.css";
 import L from "leaflet";
 import dynamic from "next/dynamic";
-import { MapContainer, LayersControl, TileLayer, ScaleControl } from "react-leaflet";
+import { MapContainer, LayersControl, TileLayer, ScaleControl, useMapEvents } from "react-leaflet";
 import CapaPoligonos from "./CapaPoligonos";
 import CapaPuntos from "./CapaPuntos";
 
@@ -37,10 +37,22 @@ const FONDOS = [
 
 const COMPONENTES = { poligonos: CapaPoligonos, puntos: CapaPuntos, calor: CapaCalor };
 
-export default function MapaBase({ vista, capas, datos }) {
+// Avisa el centro y el zoom cada vez que el mapa termina de moverse (para el enlace de la vista).
+function SeguirVista({ onMover }) {
+    const mapa = useMapEvents({
+        moveend: () => {
+            const { lat, lng } = mapa.getCenter();
+            onMover([lat, lng], mapa.getZoom());
+        },
+    });
+    return null;
+}
+
+export default function MapaBase({ vista, capas, datos, onMover }) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
         <MapContainer center={vista.centro} zoom={vista.zoom} scrollWheelZoom fullscreenControl className="h-full w-full">
+            {onMover && <SeguirVista onMover={onMover} />}
             <LayersControl position="topright">
                 {FONDOS.map((f) => (
                     <LayersControl.BaseLayer key={f.nombre} name={f.nombre} checked={f.nombre === fondo}>

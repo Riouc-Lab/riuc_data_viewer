@@ -264,6 +264,21 @@ gradiente: { 0: "#d73027", 0.5: "#fee08b", 1: "#1a9850" },
 - El GeoJSON lleva los mismos campos y, en `metadatos`, la fuente y el significado de cada campo.
 - Un texto que empieza con `=`, `+`, `-` o `@` se guarda con `'` delante, para que Excel no lo ejecute como fórmula.
 
+#### Enlaces que conservan la vista
+
+La URL del geovisor sigue al mapa (`src/components/maps/vistaUrl.js`), sin cambiar la ruta ni agregar pasos al historial. Copiar la URL, o pulsar "Copiar enlace", abre la misma vista en otra ventana.
+
+| Parámetro | Ejemplo | Qué guarda |
+|---|---|---|
+| `capa` | `capa=provincias,cuadras` | Capas visibles, separadas por coma. `capa=` (vacío) = ninguna. |
+| `z` | `z=12` | Zoom, entero de 1 a 19. |
+| `lat`, `lng` | `lat=-2.88512&lng=-79.01234` | Centro del mapa, con 5 decimales. Se usan solo si vienen los dos. |
+
+- Lo que es igual a la vista inicial de la ficha no se escribe: el geovisor sin cambios tiene la URL limpia.
+- **Un parámetro inválido** (capa que no existe, dos capas del mismo grupo, zoom fuera de rango, texto en lugar de número) **se ignora** y se usa el valor de `vistaInicial`, sin error. Al moverse el mapa, la URL se corrige.
+- Los demás parámetros de la URL se conservan (por ejemplo, los filtros del paso 4).
+- Las páginas son estáticas: `GeoVisor` lee la URL con `useSearchParams` dentro de un `Suspense`. El HTML del servidor muestra la vista inicial.
+
 #### Componentes viejos
 
 `Map.jsx`, `DynamicMap.jsx` y los tres `HeatMapBellavista` siguen en el proyecto mientras las páginas actuales los usen. Se borran cuando terminen de migrarse los 3 geovisores (pasos 5 a 7).
