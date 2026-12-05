@@ -52,4 +52,17 @@ export const poblacion = {
             campoEtiqueta: "dpa_despro", campoValor: "poblacion_prov", columnas: ["Provincia", "Habitantes"],
         },
     ],
+
+    // Solo los campos que muestra el geovisor. provincias.geojson trae además datos de otros años
+    // (censo 2010) que no se descargan para no mezclar fuentes.
+    descarga: {
+        capa: "provincias",
+        formatos: ["csv", "geojson"],
+        nombreArchivo: "poblacion_ecuador_2020",
+        campos: [
+            { campo: "id_prov", etiqueta: "Código", descripcion: "Código de la provincia (1 a 24; 25 es la zona no delimitada)" },
+            { campo: "dpa_despro", etiqueta: "Provincia", descripcion: "Nombre de la provincia" },
+            { campo: "poblacion_prov", etiqueta: "Habitantes", descripcion: "Habitantes de la provincia en 2020" },
+        ],
+    },
 };
