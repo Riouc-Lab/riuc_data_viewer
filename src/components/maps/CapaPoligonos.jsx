@@ -9,10 +9,14 @@ export default function CapaPoligonos({ capa, entidades }) {
 
     const estilo = (entidad) => {
         const clase = obtenerClase(entidad.properties?.[capa.clasificacion?.campo], capa.clasificacion);
+        const colorClase = clase?.color || capa.estilo?.color || "#3b82f6";
+        // colorEn: dónde se pinta el color de la clase: "relleno" (por defecto), "borde" o "ambos".
+        const colorEn = capa.estilo?.colorEn || "relleno";
+        const bordeFijo = capa.estilo?.borde || "#374151";
         return {
-            color: capa.estilo?.borde || "#374151",
+            color: colorEn === "relleno" ? bordeFijo : colorClase,
             weight: grosor,
-            fillColor: clase?.color || capa.estilo?.color || "#3b82f6",
+            fillColor: colorEn === "borde" ? capa.estilo?.relleno || colorClase : colorClase,
             fillOpacity: capa.estilo?.opacidad ?? 0.6,
         };
     };
