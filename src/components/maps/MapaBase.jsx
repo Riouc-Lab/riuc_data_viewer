@@ -48,7 +48,9 @@ function SeguirVista({ onMover }) {
     return null;
 }
 
-export default function MapaBase({ vista, capas, datos, onMover }) {
+// clavesCapas: un texto por capa que cambia cuando cambia su filtro. Se usa en la key para
+// volver a dibujar la capa, porque GeoJSON de react-leaflet no se actualiza solo con data nueva.
+export default function MapaBase({ vista, capas, datos, onMover, clavesCapas = {} }) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
         <MapContainer center={vista.centro} zoom={vista.zoom} scrollWheelZoom fullscreenControl className="h-full w-full">
@@ -63,7 +65,7 @@ export default function MapaBase({ vista, capas, datos, onMover }) {
             <ScaleControl imperial={false} />
             {capas.map((capa) => {
                 const Componente = COMPONENTES[capa.tipo];
-                return Componente ? <Componente key={capa.id} capa={capa} entidades={datos[capa.id] || []} /> : null;
+                return Componente ? <Componente key={`${capa.id}|${clavesCapas[capa.id] || ""}`} capa={capa} entidades={datos[capa.id] || []} /> : null;
             })}
         </MapContainer>
     );
