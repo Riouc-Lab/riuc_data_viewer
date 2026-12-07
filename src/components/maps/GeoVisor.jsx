@@ -46,10 +46,12 @@ export default function GeoVisor({ config }) {
             return siguiente;
         });
 
-    const capasVisibles = config.capas.filter((c) => visibles[c.id]);
-    const puedeComparar = config.capas.length >= 2;
-    const capaIzq = config.capas.find((c) => c.id === capaIzqId) || config.capas[0];
-    const capaDer = config.capas.find((c) => c.id === capaDerId) || config.capas[1] || config.capas[0];
+    // Una capa con "acompana" no sale en el panel: se ve cuando se ve la capa indicada.
+    const capasVisibles = config.capas.filter((c) => visibles[c.acompana || c.id]);
+    const capasComparables = config.capas.filter((c) => !c.acompana);
+    const puedeComparar = capasComparables.length >= 2;
+    const capaIzq = capasComparables.find((c) => c.id === capaIzqId) || capasComparables[0];
+    const capaDer = capasComparables.find((c) => c.id === capaDerId) || capasComparables[1] || capasComparables[0];
 
     return (
         <div className="flex flex-col bg-gray-900 text-white lg:h-[calc(100vh-5rem)] lg:flex-row">
@@ -148,7 +150,7 @@ export default function GeoVisor({ config }) {
                                     onChange={(e) => setCapaIzqId(e.target.value)}
                                     className="w-full rounded border border-gray-600 bg-gray-800 px-2.5 py-1.5 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
                                 >
-                                    {config.capas.map((c) => (
+                                    {capasComparables.map((c) => (
                                         <option key={c.id} value={c.id}>{c.nombre}</option>
                                     ))}
                                 </select>
@@ -163,14 +165,14 @@ export default function GeoVisor({ config }) {
                                     onChange={(e) => setCapaDerId(e.target.value)}
                                     className="w-full rounded border border-gray-600 bg-gray-800 px-2.5 py-1.5 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
                                 >
-                                    {config.capas.map((c) => (
+                                    {capasComparables.map((c) => (
                                         <option key={c.id} value={c.id}>{c.nombre}</option>
                                     ))}
                                 </select>
                             </div>
                         </section>
                     ) : (
-                        <PanelCapas capas={config.capas} titulosGrupos={config.grupos} visibles={visibles}
+                        <PanelCapas capas={capasComparables} titulosGrupos={config.grupos} visibles={visibles}
                             onAlternar={alternarCapa} onElegirEnGrupo={elegirEnGrupo} />
                     )}
                     {estado === "listo" && config.resumen?.length > 0 && (
