@@ -6,6 +6,7 @@ import PanelCapas from "./PanelCapas";
 import Leyenda from "./Leyenda";
 import EstadoCarga from "./EstadoCarga";
 import TablaResumen from "./TablaResumen";
+import BotonDescarga from "./BotonDescarga";
 import useDatosCapas from "./useDatosCapas";
 
 const MapaBase = dynamic(() => import("./MapaBase"), {
@@ -113,6 +114,9 @@ export default function GeoVisor({ config }) {
                                 ))}
                             </div>
                         </section>
+                    )}
+                    {estado === "listo" && config.descarga && config.descarga.habilitada !== false && (
+                        <BotonDescarga config={config} entidades={datos[config.descarga.capa] || []} />
                     )}
                 </div>
 
