@@ -124,10 +124,14 @@ export const indicadorAzuayConfig = {
     },
   ],
   descarga: {
-    habilitada: true,
+    capa: "cantones-indicador",
     formatos: ["csv", "geojson"],
     nombreArchivo: "indicador_cantonal_azuay",
-    campos: ["codigo_canton", "nombre_canton", "valor"],
+    campos: [
+      { campo: "codigo_canton", etiqueta: "Código", descripcion: "Código del cantón" },
+      { campo: "nombre_canton", etiqueta: "Cantón", descripcion: "Nombre del cantón" },
+      { campo: "valor", etiqueta: "Valor", descripcion: "Valor del indicador (0 a 100)" },
+    ],
   },
   fichaMetodologica: {
     observatorio: "Observatorio de Fenómenos Socioeconómicos",
@@ -261,6 +265,18 @@ resumen: [
 intensidad: { campo: "nivel", min: 1, max: 5 },
 gradiente: { 0: "#d73027", 0.5: "#fee08b", 1: "#1a9850" },
 ```
+
+#### Descargas
+
+`descarga` agrega al panel los botones "Descargar CSV" y "Descargar GeoJSON". El archivo se arma en el navegador con los datos ya cargados de la capa `capa`, sin pasar por el servidor (`src/components/maps/descargas.js`).
+
+- **Solo se descargan los datos aprobados por el responsable.** Si un geovisor no tiene `descarga`, o tiene `habilitada: false`, no muestra botones.
+- `campos` dice qué columnas se descargan, en qué orden, y qué significa cada una (`descripcion`). Los demás campos del GeoJSON no se descargan.
+- Las filas salen ordenadas por el primer campo de `campos` (por ejemplo, el código). Para ordenar por otro, poner `ordenarPor: "nombre_del_campo"` en `descarga`.
+- La fecha de descarga va en texto ("4 de diciembre de 2026") para que Excel no la cambie a 12/4/2026; en el GeoJSON va como `AAAA-MM-DD`.
+- El CSV está en UTF-8 con BOM (Excel muestra bien tildes y "ñ") y separado por `;`. Empieza con el geovisor, el observatorio, la fuente, el período y cómo citar (de `fichaMetodologica`), sigue con el significado de cada campo y termina con la tabla.
+- El GeoJSON lleva los mismos campos y, en `metadatos`, la fuente y el significado de cada campo.
+- Un texto que empieza con `=`, `+`, `-` o `@` se guarda con `'` delante, para que Excel no lo ejecute como fórmula.
 
 #### Componentes viejos
 

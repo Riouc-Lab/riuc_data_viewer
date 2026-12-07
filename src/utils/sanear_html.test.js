@@ -27,3 +27,11 @@ test("bloquea enlaces javascript: y permite https o rutas internas", () => {
 test("elimina etiquetas no permitidas conservando su texto", () => {
   assert.equal(sanearHtml('<span style="font-size:99px">Texto</span><img src=x onerror=alert(1)>'), "Texto");
 });
+
+test("escapa etiquetas sin cerrar para que no se unan al HTML de la página", () => {
+  assert.equal(
+    sanearHtml("<p>Hola</p><img src=x onerror=alert(1)//"),
+    "<p>Hola</p>&lt;img src=x onerror=alert(1)//"
+  );
+  assert.equal(sanearHtml("2 < 3"), "2 &lt; 3");
+});
