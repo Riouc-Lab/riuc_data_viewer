@@ -26,6 +26,8 @@ export default function CapaPoligonos({ capa, entidades }) {
         if (capa.etiqueta) {
             capaLeaflet.bindTooltip(String(entidad.properties?.[capa.etiqueta] ?? ""), {
                 permanent: true, direction: "center", opacity: capa.estilo?.opacidadEtiqueta ?? 0.85,
+                // etiquetaSinFondo: solo el texto, sin el recuadro blanco que tapa el color del polígono.
+                ...(capa.estilo?.etiquetaSinFondo ? { className: "!border-0 !bg-transparent !p-0 !text-[10px] !font-semibold !text-black !shadow-none" } : {}),
             });
         }
         capaLeaflet.on({

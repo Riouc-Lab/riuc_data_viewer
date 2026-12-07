@@ -1,14 +1,11 @@
 // Ficha del geovisor de Población del Ecuador 2020 (/proyectos/modelogeovisor): solo datos, sin código.
-// Los colores por número de provincia son los de la página anterior; el paso 8 los cambia a rangos de habitantes.
-const COLORES = [
-    "blue", "green", "red", "yellow", "purple", "orange", "brown", "pink", "gray", "cyan", "magenta", "olive",
-    "lime", "teal", "indigo", "maroon", "navy", "azure", "aquamarine", "beige", "bisque", "blanchedalmond",
-    "blueviolet", "burlywood",
-];
-const PROVINCIAS = [
-    "Azuay", "Bolívar", "Cañar", "Carchi", "Cotopaxi", "Chimborazo", "El Oro", "Esmeraldas", "Guayas", "Imbabura",
-    "Loja", "Los Ríos", "Manabí", "Morona Santiago", "Napo", "Pastaza", "Pichincha", "Tungurahua",
-    "Zamora Chinchipe", "Galápagos", "Sucumbíos", "Orellana", "Santo Domingo de los Tsáchilas", "Santa Elena",
+// Rangos fijos y con cifras redondas: el mismo color significa siempre lo mismo aunque se actualicen los datos.
+const RANGOS = [
+    { min: 0, max: 150000, etiqueta: "Menos de 150 000", color: "#ffffb2" },
+    { min: 150000, max: 300000, etiqueta: "De 150 000 a 299 999", color: "#fecc5c" },
+    { min: 300000, max: 600000, etiqueta: "De 300 000 a 599 999", color: "#fd8d3c" },
+    { min: 600000, max: 1000000, etiqueta: "De 600 000 a 999 999", color: "#f03b20" },
+    { min: 1000000, max: Infinity, etiqueta: "1 000 000 o más", color: "#bd0026" },
 ];
 
 export const poblacion = {
@@ -22,17 +19,17 @@ export const poblacion = {
     capas: [
         {
             id: "provincias",
-            nombre: "Provincias",
+            nombre: "Habitantes por provincia",
             tipo: "poligonos",
             visiblePorDefecto: true,
             geometria: "/data/provincias.geojson",
             datos: { url: "/api/poblacion", union: { geometria: "id_prov", datos: "id_provincia", campos: ["poblacion_prov"] } },
-            estilo: { borde: "gray", grosor: 0.6, opacidad: 0.4 },
+            estilo: { borde: "gray", grosor: 0.6, opacidad: 0.75 },
             clasificacion: {
-                tipo: "categorias",
-                campo: "id_prov",
-                categorias: COLORES.map((color, i) => ({ valor: i + 1, etiqueta: PROVINCIAS[i], color })),
-                sinDatos: { etiqueta: "Zona no delimitada", color: "gray" },
+                tipo: "rangos",
+                campo: "poblacion_prov",
+                rangos: RANGOS,
+                sinDatos: { etiqueta: "Sin datos", color: "#9ca3af" },
             },
             popup: [
                 { campo: "dpa_despro", etiqueta: "Provincia" },
