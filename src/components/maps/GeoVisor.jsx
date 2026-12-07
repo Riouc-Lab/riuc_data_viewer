@@ -42,7 +42,8 @@ export default function GeoVisor({ config }) {
             return siguiente;
         });
 
-    const capasVisibles = config.capas.filter((c) => visibles[c.id]);
+    // Una capa con "acompana" no sale en el panel: se ve cuando se ve la capa indicada.
+    const capasVisibles = config.capas.filter((c) => visibles[c.acompana || c.id]);
 
     return (
         <div className="flex flex-col bg-gray-900 text-white lg:h-[calc(100vh-5rem)] lg:flex-row">
@@ -102,7 +103,7 @@ export default function GeoVisor({ config }) {
                 </button>
 
                 <div id="panel-geovisor" className={`${panelAbierto ? "block" : "hidden"} mt-4 space-y-6 lg:block`}>
-                    <PanelCapas capas={config.capas} titulosGrupos={config.grupos} visibles={visibles}
+                    <PanelCapas capas={config.capas.filter((c) => !c.acompana)} titulosGrupos={config.grupos} visibles={visibles}
                         onAlternar={alternarCapa} onElegirEnGrupo={elegirEnGrupo} />
                     {estado === "listo" && config.resumen?.length > 0 && (
                         <section aria-labelledby="titulo-resumen">

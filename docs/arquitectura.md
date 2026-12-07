@@ -206,12 +206,16 @@ estilo: { forma: "circulo", radio: 300, borde: "#50C878", relleno: "#72FE9F", op
 En los polígonos, `estilo.colorEn` dice dónde va el color de la clase:
 
 - `"relleno"` (por defecto): el interior lleva el color de la clase y el contorno es `estilo.borde`.
-- `"borde"`: el contorno lleva el color de la clase y el interior es `estilo.relleno` (o el mismo color, si falta). Es como se ven las cuadras de Bellavista.
-- `"ambos"`: contorno e interior con el color de la clase. Es como se ve la provincia en Cañar.
+- `"borde"`: el contorno lleva el color de la clase y el interior es `estilo.relleno` (o el mismo color, si falta).
+- `"ambos"`: contorno e interior con el color de la clase. Es como se ven la provincia en Cañar y las cuadras de Bellavista.
+
+#### Capa siempre al fondo
+
+Al prender una capa, queda encima de las que ya estaban y les tapa el clic. Con `estilo.alFondo: true` queda siempre debajo. Se usa en las provincias de Cañar y las parroquias de Bellavista.
 
 #### Texto fijo sobre cada polígono
 
-Para mostrar siempre el número de cada cuadra, sin hacer clic: `etiqueta: "id_cuadra"`.
+Para mostrar siempre el número de cada cuadra, sin hacer clic: `etiqueta: "id_cuadra"`. Con `estilo.opacidadEtiqueta` se hace más transparente (0,85 por defecto).
 
 #### Popup con lista
 
@@ -237,6 +241,10 @@ capas: [
   { id: "calor-2", tipo: "calor", grupo: "calor", /* ... */ },
 ],
 ```
+
+#### Capas que acompañan a otra
+
+Con `acompana` una capa no sale en el panel y se ve solo cuando se ve la capa indicada. En Bellavista, los polígonos y marcadores de UCACUE salen junto con las cuadras: `acompana: "cuadras"`.
 
 #### Tablas en el panel
 
@@ -280,4 +288,4 @@ gradiente: { 0: "#d73027", 0.5: "#fee08b", 1: "#1a9850" },
 
 #### Componentes viejos
 
-`Map.jsx`, `DynamicMap.jsx` y los tres `HeatMapBellavista` siguen en el proyecto mientras las páginas actuales los usen. Se borran cuando terminen de migrarse los 3 geovisores (pasos 5 a 7).
+`Map.jsx`, `DynamicMap.jsx` y los tres `HeatMapBellavista` se borraron al terminar de migrar los 3 geovisores (paso 7).

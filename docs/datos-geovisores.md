@@ -8,6 +8,8 @@ Todos los recursos cartográficos generados o actualizados en `public/data/` uti
 |---|---|---:|---:|---:|---|
 | `parroquias_geojson.geojson` | `MultiPolygon` | 15 | 248 565 | ≤ 300 KB (≤ 1 MB general) | No |
 | `cuadras_bellavista.geojson` | `Polygon` | 155 | 57 299 | ≤ 1 MB | No (solo agregados por cuadra) |
+| `ucacue_bellavista_poligonos.geojson` | `Polygon` | 2 | 951 | ≤ 1 MB | No |
+| `ucacue_bellavista_puntos.geojson` | `Point` | 2 | 520 | ≤ 1 MB | No |
 | `empresas_canar.geojson` | `Point` | 42 | 10 607 | ≤ 1 MB | No (solo nombre, actividad, cantón y parroquia de la organización) |
 
 ## Mapa de parroquias
@@ -41,6 +43,10 @@ Para generar el GeoJSON:
 | Entidades (`Cuadra 1`..`Cuadra 155`) | 155 | 155 |
 | Vértices | 815 (anillos abiertos) | 970 (anillos cerrados) |
 
+## UCACUE en Bellavista
+
+Los 2 polígonos y los 2 marcadores de UCACUE, que no son cuadras, están en archivos aparte para mantener el conteo de 155. Se extrajeron de `src/app/proyectos/saludbucal/page.js` (versión anterior al paso 7 de la Tarea 5), con las coordenadas en `[lon, lat]`, cinco decimales y anillos cerrados. Propiedades: `id`, `nombre` y `descripcion`.
+
 ## Empresas de Cañar
 
 El archivo `public/data/empresas_canar.geojson` se extrajo de los 42 elementos `<Circle>` declarados en `src/app/proyectos/canar/page.js` (referencia `3eaa23d`). En el código fuente cada punto está escrito en `center={[lat, lon]}` con radio fijo de `300` metros y un `<Popup>` con el nombre de la organización/empresa y su actividad productiva.
@@ -65,11 +71,14 @@ La empresa 17 tiene cantón `CAÑAR` y parroquia `TAMBO`, como en la encuesta. P
 
 ### Generación de `cuadras_bellavista.geojson` y `empresas_canar.geojson`
 
+Las páginas ya no tienen los datos, así que el procedimiento los lee de la versión `3eaa23d` con `git show`. Al regenerar `empresas_canar.geojson` hay que volver a agregar `canton` y `parroquia` (punto 4 de Empresas de Cañar).
+
 Ejecutar desde la raíz del repositorio (`riuc_data_viewer/`):
 
 ```bash
 node -e '
 const fs = require("fs");
+const { execSync } = require("child_process");
 const round5 = (v) => Math.round(v * 1e5) / 1e5;
 
 function simplifyOpenRing(coordsLatLon) {
@@ -100,7 +109,7 @@ function simplifyOpenRing(coordsLatLon) {
   return dedup;
 }
 
-const sb = fs.readFileSync("src/app/proyectos/saludbucal/page.js", "utf8");
+const sb = execSync("git show 3eaa23d:src/app/proyectos/saludbucal/page.js", { encoding: "utf8" });
 const cuadrasBlock = sb.slice(sb.indexOf("const cuadras = ["), sb.indexOf("export default function"));
 const cuadras = (new Function(cuadrasBlock + "; return cuadras;"))().filter((c) => /^Cuadra \d+$/.test(c.nombre));
 fs.writeFileSync("public/data/cuadras_bellavista.geojson", JSON.stringify({
@@ -114,7 +123,7 @@ fs.writeFileSync("public/data/cuadras_bellavista.geojson", JSON.stringify({
   })),
 }) + "\n", "utf8");
 
-const ca = fs.readFileSync("src/app/proyectos/canar/page.js", "utf8");
+const ca = execSync("git show 3eaa23d:src/app/proyectos/canar/page.js", { encoding: "utf8" });
 const blocks = ca.split("<Circle").slice(1).map((s) => "<Circle" + s.split("</Circle>")[0] + "</Circle>");
 const clean = (s) => s.replace(/\{" "\}/g, " ").replace(/\s+/g, " ").trim();
 fs.writeFileSync("public/data/empresas_canar.geojson", JSON.stringify({

@@ -15,7 +15,7 @@ export const canar = {
             tipo: "poligonos",
             visiblePorDefecto: true,
             geometria: "/data/provincias.geojson",
-            estilo: { colorEn: "ambos", grosor: 1, opacidad: 0.5 },
+            estilo: { colorEn: "ambos", grosor: 1, opacidad: 0.5, alFondo: true },
             clasificacion: {
                 tipo: "categorias",
                 campo: "id_prov",
