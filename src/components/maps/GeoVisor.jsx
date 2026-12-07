@@ -130,4 +130,4 @@ export default function GeoVisor({ config }) {
             </section>
         </div>
     );
-}
+}
