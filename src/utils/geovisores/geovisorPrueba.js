@@ -101,4 +101,18 @@ export const geovisorPrueba = {
         { titulo: "Población por provincia", capa: "provincias", tipo: "lista", campoEtiqueta: "dpa_despro", campoValor: "poblacion_prov", columnas: ["Provincia", "Habitantes"] },
         { titulo: "Empresas por cantón", capa: "empresas-circulos", tipo: "conteo", agruparPor: "canton", columnas: ["Cantón", "Empresas"] },
     ],
+
+    // Prueba de descargas con textos que tienen tildes y "ñ" (cantones de Cañar).
+    descarga: {
+        capa: "empresas-circulos",
+        formatos: ["csv", "geojson"],
+        nombreArchivo: "prueba_empresas_canar",
+        campos: [
+            { campo: "id_empresa", etiqueta: "Código", descripcion: "Número de la organización" },
+            { campo: "nombre", etiqueta: "Organización", descripcion: "Nombre de la organización productiva" },
+            { campo: "actividad", etiqueta: "Actividad", descripcion: "Actividad principal" },
+            { campo: "canton", etiqueta: "Cantón", descripcion: "Cantón donde se ubica" },
+            { campo: "parroquia", etiqueta: "Parroquia", descripcion: "Parroquia donde se ubica" },
+        ],
+    },
 };
