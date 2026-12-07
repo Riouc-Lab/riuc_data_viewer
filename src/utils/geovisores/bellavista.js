@@ -10,7 +10,7 @@ export const bellavista = {
     nombre: "saludbucal",
     titulo: "Geovisor Interactivo de Ingresos - Parroquia de Bellavista",
     descripcion:
-        "Este geovisor interactivo permite visualizar información del ingreso promedio en la parroquia de Bellavista. Los datos se mostrarán divididos por cuadras y categorizados en 5 clases correspondientes a distintos grupos de ingresos.",
+        "Este geovisor interactivo permite visualizar información del ingreso promedio, en dólares (USD), en la parroquia de Bellavista. Los datos se mostrarán divididos por cuadras y categorizados en 5 clases correspondientes a distintos grupos de ingresos.",
     observatorio: "Observatorio de Salud Pública",
     vistaInicial: { centro: [-2.891565, -79.005958], zoom: 15, fondoPorDefecto: "OpenStreetMap" },
 
