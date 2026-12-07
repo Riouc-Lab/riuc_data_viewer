@@ -139,3 +139,24 @@ svg {
   flex-wrap: nowrap;
   overflow-x: auto;
 }
+
+/* Geovisores: foco visible con el teclado en el mapa, sus controles y sus elementos (Tarea 5, paso 9) */
+.leaflet-container:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: -3px;
+}
+.leaflet-control a:focus-visible,
+.leaflet-control-layers label:focus-within,
+.leaflet-popup-close-button:focus-visible {
+  outline: 3px solid #b91c1c;
+  outline-offset: 1px;
+}
+.leaflet-interactive:focus-visible {
+  outline: none;
+  stroke: #facc15;
+  stroke-width: 5px;
+}
+.leaflet-marker-icon:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+}

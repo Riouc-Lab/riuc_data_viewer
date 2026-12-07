@@ -4,7 +4,8 @@ import "leaflet.fullscreen";
 import "leaflet.fullscreen/dist/Control.FullScreen.css";
 import L from "leaflet";
 import dynamic from "next/dynamic";
-import { MapContainer, LayersControl, TileLayer, ScaleControl, useMapEvents } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, LayersControl, TileLayer, ScaleControl, useMap, useMapEvents } from "react-leaflet";
 import CapaPoligonos from "./CapaPoligonos";
 import CapaPuntos from "./CapaPuntos";
 
@@ -48,10 +49,43 @@ function SeguirVista({ onMover }) {
     return null;
 }
 
+// Pone en español los nombres de los controles de Leaflet (los lee el lector de pantalla).
+function TextosControles() {
+    const map = useMap();
+    useEffect(() => {
+        const contenedor = map.getContainer();
+        contenedor.setAttribute("aria-label", "Mapa. Usa las flechas para moverte y las teclas + y - para acercar o alejar.");
+        // Los controles (+, -, pantalla completa, fondos) van antes que las capas en el orden del Tab.
+        // Solo cambia el orden en el código: en pantalla siguen en las esquinas.
+        const controles = contenedor.querySelector(".leaflet-control-container");
+        if (controles && contenedor.firstChild !== controles) contenedor.insertBefore(controles, contenedor.firstChild);
+        const textos = [
+            [".leaflet-control-zoom-in", "Acercar"],
+            [".leaflet-control-zoom-out", "Alejar"],
+            [".leaflet-control-layers-toggle", "Elegir fondo de mapa"],
+        ];
+        textos.forEach(([selector, texto]) => {
+            const boton = contenedor.querySelector(selector);
+            if (boton) {
+                boton.setAttribute("title", texto);
+                boton.setAttribute("aria-label", texto);
+            }
+        });
+    }, [map]);
+    return null;
+}
+
 export default function MapaBase({ vista, capas, datos, onMover }) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
-        <MapContainer center={vista.centro} zoom={vista.zoom} scrollWheelZoom fullscreenControl className="h-full w-full">
+        <MapContainer
+            center={vista.centro}
+            zoom={vista.zoom}
+            scrollWheelZoom
+            fullscreenControl
+            fullscreenControlOptions={{ title: "Pantalla completa", titleCancel: "Salir de pantalla completa" }}
+            className="h-full w-full"
+        >
             {onMover && <SeguirVista onMover={onMover} />}
             <LayersControl position="topright">
                 {FONDOS.map((f) => (
@@ -61,6 +95,7 @@ export default function MapaBase({ vista, capas, datos, onMover }) {
                 ))}
             </LayersControl>
             <ScaleControl imperial={false} />
+            <TextosControles />
             {capas.map((capa) => {
                 const Componente = COMPONENTES[capa.tipo];
                 return Componente ? <Componente key={capa.id} capa={capa} entidades={datos[capa.id] || []} /> : null;
