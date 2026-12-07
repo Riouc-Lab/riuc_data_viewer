@@ -6,6 +6,7 @@ import PanelCapas from "./PanelCapas";
 import Leyenda from "./Leyenda";
 import EstadoCarga from "./EstadoCarga";
 import TablaResumen from "./TablaResumen";
+import ComparadorCapas from "./ComparadorCapas";
 import useDatosCapas from "./useDatosCapas";
 
 const MapaBase = dynamic(() => import("./MapaBase"), {
@@ -32,6 +33,9 @@ export default function GeoVisor({ config }) {
     const [visibles, setVisibles] = useState(() => visiblesIniciales(config.capas));
     const [panelAbierto, setPanelAbierto] = useState(false);
     const [descripcionVisible, setDescripcionVisible] = useState(false);
+    const [comparando, setComparando] = useState(false);
+    const [capaIzqId, setCapaIzqId] = useState(() => config.capas[0]?.id || "");
+    const [capaDerId, setCapaDerId] = useState(() => config.capas[1]?.id || config.capas[0]?.id || "");
 
     const alternarCapa = (id) => setVisibles((prev) => ({ ...prev, [id]: !prev[id] }));
     const elegirEnGrupo = (grupo, id) =>
@@ -42,12 +46,33 @@ export default function GeoVisor({ config }) {
         });
 
     const capasVisibles = config.capas.filter((c) => visibles[c.id]);
+    const puedeComparar = config.capas.length >= 2;
+    const capaIzq = config.capas.find((c) => c.id === capaIzqId) || config.capas[0];
+    const capaDer = config.capas.find((c) => c.id === capaDerId) || config.capas[1] || config.capas[0];
 
     return (
         <div className="flex flex-col bg-gray-900 text-white lg:h-[calc(100vh-5rem)] lg:flex-row">
             <section aria-label={`Mapa: ${config.titulo}`}
-                className="relative isolate order-1 h-[60vh] min-h-[320px] lg:order-2 lg:h-full lg:flex-1">
-                <MapaBase vista={config.vistaInicial} capas={estado === "listo" ? capasVisibles : []} datos={datos} />
+                className={`relative isolate order-1 ${comparando && puedeComparar ? "min-h-[620px] md:h-[60vh]" : "h-[60vh] min-h-[320px]"} lg:order-2 lg:h-full lg:flex-1`}>
+                {comparando && puedeComparar ? (
+                    <ComparadorCapas
+                        MapaBase={MapaBase}
+                        vista={config.vistaInicial}
+                        capaA={capaIzq}
+                        capaB={capaDer}
+                        datos={datos}
+                        estado={estado}
+                    />
+                ) : (
+                    <>
+                        <MapaBase vista={config.vistaInicial} capas={estado === "listo" ? capasVisibles : []} datos={datos} />
+                        {estado === "listo" && (
+                            <div className="absolute bottom-8 left-2 z-[1000]">
+                                <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} />
+                            </div>
+                        )}
+                    </>
+                )}
                 <EstadoCarga estado={estado} onReintentar={reintentar} />
                 {estado === "listo" && fallidas.length > 0 && (
                     <div
@@ -64,13 +89,6 @@ export default function GeoVisor({ config }) {
                         </button>
                     </div>
                 )}
-
-                {estado === "listo" && (
-                    <div className="absolute bottom-8 left-2 z-[1000]">
-                        <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} />
-                    </div>
-                )}
-
             </section>
 
             <aside className="order-2 w-full overflow-y-auto p-4 lg:order-1 lg:h-full lg:w-[380px] lg:shrink-0">
@@ -94,6 +112,21 @@ export default function GeoVisor({ config }) {
                     </>
                 )}
 
+                {puedeComparar && (
+                    <div className="mt-3">
+                        <button
+                            type="button"
+                            aria-pressed={comparando}
+                            onClick={() => setComparando((v) => !v)}
+                            className={`rounded px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300 ${
+                                comparando ? "bg-emerald-600 hover:bg-emerald-700" : "border border-gray-500 hover:border-gray-300"
+                            }`}
+                        >
+                            {comparando ? "Salir de comparación" : "Comparar capas"}
+                        </button>
+                    </div>
+                )}
+
                 <button type="button" aria-expanded={panelAbierto} aria-controls="panel-geovisor"
                     onClick={() => setPanelAbierto(!panelAbierto)}
                     className="mt-4 w-full rounded border border-gray-500 px-3 py-2 text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300 lg:hidden">
@@ -101,8 +134,44 @@ export default function GeoVisor({ config }) {
                 </button>
 
                 <div id="panel-geovisor" className={`${panelAbierto ? "block" : "hidden"} mt-4 space-y-6 lg:block`}>
-                    <PanelCapas capas={config.capas} titulosGrupos={config.grupos} visibles={visibles}
-                        onAlternar={alternarCapa} onElegirEnGrupo={elegirEnGrupo} />
+                    {comparando && puedeComparar ? (
+                        <section aria-labelledby="titulo-comparacion" className="space-y-3">
+                            <h2 id="titulo-comparacion" className="text-lg font-semibold">Comparar capas</h2>
+                            <div>
+                                <label htmlFor="select-capa-izq" className="mb-1 block text-sm text-gray-300">
+                                    Mapa 1 (izquierda / arriba)
+                                </label>
+                                <select
+                                    id="select-capa-izq"
+                                    value={capaIzq?.id || ""}
+                                    onChange={(e) => setCapaIzqId(e.target.value)}
+                                    className="w-full rounded border border-gray-600 bg-gray-800 px-2.5 py-1.5 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
+                                >
+                                    {config.capas.map((c) => (
+                                        <option key={c.id} value={c.id}>{c.nombre}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="select-capa-der" className="mb-1 block text-sm text-gray-300">
+                                    Mapa 2 (derecha / abajo)
+                                </label>
+                                <select
+                                    id="select-capa-der"
+                                    value={capaDer?.id || ""}
+                                    onChange={(e) => setCapaDerId(e.target.value)}
+                                    className="w-full rounded border border-gray-600 bg-gray-800 px-2.5 py-1.5 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
+                                >
+                                    {config.capas.map((c) => (
+                                        <option key={c.id} value={c.id}>{c.nombre}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </section>
+                    ) : (
+                        <PanelCapas capas={config.capas} titulosGrupos={config.grupos} visibles={visibles}
+                            onAlternar={alternarCapa} onElegirEnGrupo={elegirEnGrupo} />
+                    )}
                     {estado === "listo" && config.resumen?.length > 0 && (
                         <section aria-labelledby="titulo-resumen">
                             <h2 id="titulo-resumen" className="mb-2 text-lg font-semibold">Tablas</h2>
