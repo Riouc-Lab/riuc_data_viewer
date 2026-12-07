@@ -43,3 +43,34 @@ export function crearPopupHtml(props, campos) {
     });
     return `<div style="font-size:13px;line-height:1.4">${filas.join("")}</div>`;
 }
+
+/**
+ * Hace que un polígono, círculo o marcador de Leaflet se pueda usar con el teclado:
+ * recibe el foco con Tab, tiene un nombre para el lector de pantalla
+ * abre su popup con Enter o Espacio y lo cierra con Esc.
+ */
+export function hacerAccesible(capaLeaflet, nombre) {
+    const elemento = capaLeaflet.getElement?.();
+    if (!elemento || elemento.dataset.accesible) return;
+    elemento.dataset.accesible = "si";
+    elemento.setAttribute("tabindex", "0");
+    elemento.setAttribute("role", "button");
+    elemento.setAttribute("aria-label", nombre);
+    elemento.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter" || evento.key === " ") {
+            evento.preventDefault();
+            evento.stopPropagation();
+            capaLeaflet.openPopup?.();
+        } else if (evento.key === "Escape") {
+            capaLeaflet.closePopup?.();
+        }
+    });
+}
+
+/** Nombre accesible de un elemento del mapa: la capa y el primer campo de su popup. */
+export function nombreAccesible(capa, propiedades) {
+    const primero = capa.popup?.[0];
+    const valor = primero ? propiedades?.[primero.campo] : propiedades?.[capa.etiqueta];
+    if (valor === null || valor === undefined || valor === "") return capa.nombre;
+    return primero?.etiqueta ? `${capa.nombre}. ${primero.etiqueta}: ${valor}` : `${capa.nombre}: ${valor}`;
+}
