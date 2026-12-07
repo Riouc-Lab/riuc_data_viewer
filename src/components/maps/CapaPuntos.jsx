@@ -39,7 +39,12 @@ export default function CapaPuntos({ capa, entidades }) {
                 const color = obtenerClase(props[capa.clasificacion?.campo], capa.clasificacion)?.color || estilo.color || "#dc2626";
                 return (
                     <Circle key={clave} center={[lat, lon]} radius={estilo.radio || 300}
-                        pathOptions={{ color, fillColor: color, fillOpacity: 0.5, weight: 1 }}>
+                        pathOptions={{
+                            color: estilo.borde || color,
+                            fillColor: estilo.relleno || color,
+                            fillOpacity: estilo.opacidad ?? 0.5,
+                            weight: estilo.grosor ?? 1,
+                        }}>
                         {popup}
                     </Circle>
                 );

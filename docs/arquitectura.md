@@ -195,6 +195,20 @@ clasificacion: {
 - Círculo con radio en metros (empresas de Cañar): `estilo: { forma: "circulo", radio: 300 }`
 - Marcador con ícono (UCACUE en Bellavista): `estilo: { forma: "marcador", icono: { url: "/img/...", tamano: [28, 28] } }`
 
+En los círculos, `borde` y `relleno` dan colores distintos al contorno y al interior (si faltan, se usa `color`). `opacidad` y `grosor` cambian la transparencia del relleno (0,5 por defecto) y el ancho del contorno (1 por defecto). Así quedan los de Cañar, iguales al geovisor anterior:
+
+```js
+estilo: { forma: "circulo", radio: 300, borde: "#50C878", relleno: "#72FE9F", opacidad: 0.2, grosor: 3 },
+```
+
+#### Color de la clase en el borde o en el relleno
+
+En los polígonos, `estilo.colorEn` dice dónde va el color de la clase:
+
+- `"relleno"` (por defecto): el interior lleva el color de la clase y el contorno es `estilo.borde`.
+- `"borde"`: el contorno lleva el color de la clase y el interior es `estilo.relleno` (o el mismo color, si falta). Es como se ven las cuadras de Bellavista.
+- `"ambos"`: contorno e interior con el color de la clase. Es como se ve la provincia en Cañar.
+
 #### Texto fijo sobre cada polígono
 
 Para mostrar siempre el número de cada cuadra, sin hacer clic: `etiqueta: "id_cuadra"`.
@@ -229,7 +243,7 @@ capas: [
 Las tablas que antes se escribían a mano (totales de Población y de Cañar) ahora se calculan con los datos de una capa. Hay cuatro tipos:
 
 - `total`: un solo número. Ej.: población total.
-- `lista`: una fila por elemento. Ej.: habitantes de cada provincia.
+- `lista`: una fila por elemento. Ej.: habitantes de cada provincia. Con `campos` se muestran varias columnas de texto, con sus títulos en `columnas`. Ej.: `campos: ["nombre", "canton", "parroquia"]`.
 - `conteo`: cuántos hay por grupo. Ej.: empresas por cantón.
 - `suma`: suma de un campo por grupo.
 

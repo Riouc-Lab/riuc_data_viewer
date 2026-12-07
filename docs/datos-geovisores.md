@@ -8,7 +8,7 @@ Todos los recursos cartográficos generados o actualizados en `public/data/` uti
 |---|---|---:|---:|---:|---|
 | `parroquias_geojson.geojson` | `MultiPolygon` | 15 | 248 565 | ≤ 300 KB (≤ 1 MB general) | No |
 | `cuadras_bellavista.geojson` | `Polygon` | 155 | 57 299 | ≤ 1 MB | No (solo agregados por cuadra) |
-| `empresas_canar.geojson` | `Point` | 42 | 8 894 | ≤ 1 MB | No (solo nombre comercial y actividad) |
+| `empresas_canar.geojson` | `Point` | 42 | 10 607 | ≤ 1 MB | No (solo nombre, actividad, cantón y parroquia de la organización) |
 
 ## Mapa de parroquias
 
@@ -50,11 +50,16 @@ Para generar el GeoJSON:
 1. Extraer en orden de aparición (`1` a `42`) cada bloque `<Circle>` y normalizar espacios en el nombre y la actividad.
 2. Convertir `center={[lat, lon]}` a geometría `Point` con `[lon, lat]` en WGS84 (`EPSG:4326`) redondeado a cinco decimales.
 3. Conservar únicamente los atributos agregados e institucionales (`id_empresa`, `nombre`, `actividad`, `radio`), sin incluir registros ni datos personales.
+4. Agregar `canton` y `parroquia` de cada empresa (Tarea 5, paso 6). Los entregó el responsable en una tabla por `id_empresa` tomada de la encuesta, con la misma posición, nombre y actividad de las 42 empresas. Solo se copian esas dos columnas, con los nombres tal como vienen en la encuesta (por ejemplo `TAMBO`, `TRONCAL`). No se deducen del mapa: con los límites parroquiales del INEC (2012), 4 empresas caen en un cantón distinto al registrado en la encuesta, y 3 parroquias de la encuesta (San Rafael, Yanallpa y Zhucay) no son parroquias oficiales.
 
-| Comprobación | Origen (`page.js`) | Resultado (`empresas_canar.geojson`) |
+| Comprobación | Origen | Resultado (`empresas_canar.geojson`) |
 |---|---:|---:|
-| Tamaño en bytes | — | 8 894 |
+| Tamaño en bytes | — | 10 607 |
 | Entidades | 42 | 42 |
+| Por cantón (Cañar / Tambo / Troncal / Suscal) | 36 / 3 / 1 / 2 (tabla de `page.js`) | 36 / 3 / 1 / 2 |
+| Por parroquia (13 filas) | tabla de `page.js` | Las mismas 13 cifras |
+
+La empresa 17 tiene cantón `CAÑAR` y parroquia `TAMBO`, como en la encuesta. Por eso hay 3 empresas en el cantón Tambo y 4 en la parroquia Tambo.
 
 ## Procedimiento reproducible de generación y comprobación
 
