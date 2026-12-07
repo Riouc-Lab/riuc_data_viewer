@@ -39,7 +39,7 @@ function GeoVisorConUrl({ config }) {
 function GeoVisorContenido({ config, parametros }) {
     // La vista de la URL se lee una sola vez, al abrir; después la URL sigue al mapa.
     const [inicio] = useState(() => leerVista(parametros, config));
-    const { estado, datos, reintentar } = useDatosCapas(config.capas);
+    const { estado, datos, fallidas, reintentar } = useDatosCapas(config.capas);
     const [visibles, setVisibles] = useState(inicio.visibles);
     const [vistaMapa, setVistaMapa] = useState({ centro: inicio.centro, zoom: inicio.zoom });
     const [panelAbierto, setPanelAbierto] = useState(false);
@@ -91,11 +91,28 @@ function GeoVisorContenido({ config, parametros }) {
                     capas={listo ? capasVisibles : []} datos={datosFiltrados} onMover={parametros ? alMover : undefined}
                     clavesCapas={Object.fromEntries(Object.entries(filtrosPorCapa).map(([id, textos]) => [id, textos.join("|")]))} />
                 <EstadoCarga estado={estado} onReintentar={reintentar} />
-                {listo && (
-                    <div className="absolute bottom-8 left-2 z-[1000]">
-                        <Leyenda capas={capasVisibles} datos={datosFiltrados} filtrosPorCapa={filtrosPorCapa} />
+                {listo && fallidas.length > 0 && (
+                    <div
+                        role="alert"
+                        className="absolute left-1/2 top-2 z-[1000] flex max-w-[90%] -translate-x-1/2 items-center gap-3 rounded bg-white px-3 py-2 text-sm text-gray-800 shadow"
+                    >
+                        <span>No se pudo cargar: {fallidas.map((f) => f.nombre).join(", ")}.</span>
+                        <button
+                            type="button"
+                            onClick={reintentar}
+                            className="shrink-0 rounded bg-red-600 px-2 py-1 text-xs font-semibold text-white hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                        >
+                            Reintentar
+                        </button>
                     </div>
                 )}
+
+                {listo && (
+                    <div className="absolute bottom-8 left-2 z-[1000]">
+                        <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} datos={datosFiltrados} filtrosPorCapa={filtrosPorCapa} />
+                    </div>
+                )}
+
             </section>
 
             <aside className="order-2 w-full overflow-y-auto p-4 lg:order-1 lg:h-full lg:w-[380px] lg:shrink-0">

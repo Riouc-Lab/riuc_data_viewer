@@ -13,7 +13,9 @@ function calcularTotal(resumen, entidades) {
 function calcularFilas(resumen, entidades) {
     const lista = filtrar(entidades, resumen.filtro);
     if (resumen.tipo === "lista") {
-        return lista.map((e) => [e.properties?.[resumen.campoEtiqueta], e.properties?.[resumen.campoValor]]);
+        // campos: varias columnas de texto (ej. nombre, cantón y parroquia); si no, etiqueta y valor.
+        const campos = resumen.campos || [resumen.campoEtiqueta, resumen.campoValor];
+        return lista.map((e) => campos.map((c) => e.properties?.[c]));
     }
     const grupos = new Map();
     lista.forEach((e) => {
@@ -37,20 +39,41 @@ export default function TablaResumen({ resumen, entidades, filtros = [] }) {
                     <p className="text-lg font-semibold">{formatearValor(calcularTotal(resumen, entidades), resumen.formato)}</p>
                 ) : (
                     <table className="w-full text-left">
-                        <thead>
-                            <tr>
-                                <th scope="col" className="pb-1">{resumen.columnas?.[0] || "Nombre"}</th>
-                                <th scope="col" className="pb-1 text-right">{resumen.columnas?.[1] || "Valor"}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {calcularFilas(resumen, entidades).map(([etiqueta, valor], i) => (
-                                <tr key={i} className="border-t border-gray-700">
-                                    <td className="py-1">{etiqueta ?? "Sin datos"}</td>
-                                    <td className="py-1 text-right">{formatearValor(valor, resumen.formato || "numero")}</td>
-                                </tr>
-                            ))}
-                        </tbody>
+                        {resumen.campos ? (
+                            <>
+                                <thead>
+                                    <tr>
+                                        {resumen.campos.map((c, j) => (
+                                            <th key={c} scope="col" className="pb-1 pr-2">{resumen.columnas?.[j] || c}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {calcularFilas(resumen, entidades).map((fila, i) => (
+                                        <tr key={i} className="border-t border-gray-700">
+                                            {fila.map((v, j) => <td key={j} className="py-1 pr-2">{formatearValor(v)}</td>)}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </>
+                        ) : (
+                            <>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" className="pb-1">{resumen.columnas?.[0] || "Nombre"}</th>
+                                        <th scope="col" className="pb-1 text-right">{resumen.columnas?.[1] || "Valor"}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {calcularFilas(resumen, entidades).map(([etiqueta, valor], i) => (
+                                        <tr key={i} className="border-t border-gray-700">
+                                            <td className="py-1">{etiqueta ?? "Sin datos"}</td>
+                                            <td className="py-1 text-right">{formatearValor(valor, resumen.formato || "numero")}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </>
+                        )}
                     </table>
                 )}
             </div>

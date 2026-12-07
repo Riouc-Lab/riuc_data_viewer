@@ -2,9 +2,12 @@
 import { useState } from "react";
 import { elementosLeyenda, obtenerClase } from "./utilidadesGeovisor";
 
+// Color de una capa sin clasificación: relleno (círculos de Cañar) o color.
+const colorFijo = (c) => c.estilo?.relleno || c.estilo?.color;
+
 // Con un filtro activo, la leyenda muestra solo las clases que quedan en el mapa.
 function elementosVisibles(capa, entidades, filtrada) {
-    if (!capa.clasificacion) return [{ etiqueta: capa.nombre, color: capa.estilo.color }];
+    if (!capa.clasificacion) return [{ etiqueta: capa.nombre, color: colorFijo(capa), borde: capa.estilo?.borde }];
     const todos = elementosLeyenda(capa.clasificacion);
     if (!filtrada) return todos;
     const presentes = new Set((entidades || []).map((e) => obtenerClase(e.properties?.[capa.clasificacion.campo], capa.clasificacion)?.etiqueta));
@@ -27,7 +30,7 @@ function Gradiente({ gradiente }) {
 export default function Leyenda({ capas, datos = {}, filtrosPorCapa = {} }) {
     // En pantallas pequeñas empieza cerrada para no tapar el mapa.
     const [abierta, setAbierta] = useState(() => typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches);
-    const conLeyenda = capas.filter((c) => c.clasificacion || c.gradiente || c.estilo?.color);
+    const conLeyenda = capas.filter((c) => c.clasificacion || c.gradiente || colorFijo(c));
     if (conLeyenda.length === 0) return null;
 
     return (
@@ -48,7 +51,8 @@ export default function Leyenda({ capas, datos = {}, filtrosPorCapa = {} }) {
                         <ul className="space-y-1">
                             {elementosVisibles(capa, datos[capa.id], filtrosPorCapa[capa.id]?.length > 0).map((e) => (
                                 <li key={e.etiqueta} className="flex items-center gap-2">
-                                    <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 border border-gray-400" style={{ backgroundColor: e.color }} />
+                                    <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 border border-gray-400"
+                                        style={{ backgroundColor: e.color, ...(e.borde ? { borderColor: e.borde, borderWidth: 2 } : {}) }} />
                                     {e.etiqueta}
                                 </li>
                             ))}
