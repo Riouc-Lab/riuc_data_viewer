@@ -29,7 +29,7 @@ function visiblesIniciales(capas) {
 }
 
 export default function GeoVisor({ config }) {
-    const { estado, datos, reintentar } = useDatosCapas(config.capas);
+    const { estado, datos, fallidas, reintentar } = useDatosCapas(config.capas);
     const [visibles, setVisibles] = useState(() => visiblesIniciales(config.capas));
     const [panelAbierto, setPanelAbierto] = useState(false);
     const [descripcionVisible, setDescripcionVisible] = useState(false);
@@ -50,11 +50,28 @@ export default function GeoVisor({ config }) {
                 className="relative isolate order-1 h-[60vh] min-h-[320px] lg:order-2 lg:h-full lg:flex-1">
                 <MapaBase vista={config.vistaInicial} capas={estado === "listo" ? capasVisibles : []} datos={datos} />
                 <EstadoCarga estado={estado} onReintentar={reintentar} />
-                {estado === "listo" && (
-                    <div className="absolute bottom-8 left-2 z-[1000]">
-                        <Leyenda capas={capasVisibles} />
+                {estado === "listo" && fallidas.length > 0 && (
+                    <div
+                        role="alert"
+                        className="absolute left-1/2 top-2 z-[1000] flex max-w-[90%] -translate-x-1/2 items-center gap-3 rounded bg-white px-3 py-2 text-sm text-gray-800 shadow"
+                    >
+                        <span>No se pudo cargar: {fallidas.map((f) => f.nombre).join(", ")}.</span>
+                        <button
+                            type="button"
+                            onClick={reintentar}
+                            className="shrink-0 rounded bg-red-600 px-2 py-1 text-xs font-semibold text-white hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                        >
+                            Reintentar
+                        </button>
                     </div>
                 )}
+
+                {estado === "listo" && (
+                    <div className="absolute bottom-8 left-2 z-[1000]">
+                        <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} />
+                    </div>
+                )}
+
             </section>
 
             <aside className="order-2 w-full overflow-y-auto p-4 lg:order-1 lg:h-full lg:w-[380px] lg:shrink-0">
