@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import L from "leaflet";
 import { Circle, Marker, Popup } from "react-leaflet";
-import { obtenerClase, crearPopupHtml } from "./utilidadesGeovisor";
+import { obtenerClase, crearPopupHtml, hacerAccesible, nombreAccesible } from "./utilidadesGeovisor";
 
 export default function CapaPuntos({ capa, entidades }) {
     const estilo = capa.estilo || {};
@@ -21,6 +21,10 @@ export default function CapaPuntos({ capa, entidades }) {
                 const [lon, lat] = entidad.geometry.coordinates;
                 const props = entidad.properties || {};
                 const clave = `${capa.id}-${i}`;
+                // Teclado: el punto se alcanza con Tab y abre su popup con Enter.
+                const eventos = capa.popup
+                    ? { add: (e) => hacerAccesible(e.target, nombreAccesible(capa, props)) }
+                    : undefined;
                 const popup = capa.popup && (
                     <Popup>
                         <div dangerouslySetInnerHTML={{ __html: crearPopupHtml(props, capa.popup) }} />
@@ -29,7 +33,7 @@ export default function CapaPuntos({ capa, entidades }) {
 
                 if (estilo.forma === "marcador") {
                     return (
-                        <Marker key={clave} position={[lat, lon]} {...(icono ? { icon: icono } : {})}
+                        <Marker key={clave} position={[lat, lon]} {...(icono ? { icon: icono } : {})} eventHandlers={eventos}
                             title={capa.etiqueta ? String(props[capa.etiqueta] ?? "") : undefined}>
                             {popup}
                         </Marker>
@@ -38,7 +42,7 @@ export default function CapaPuntos({ capa, entidades }) {
 
                 const color = obtenerClase(props[capa.clasificacion?.campo], capa.clasificacion)?.color || estilo.color || "#dc2626";
                 return (
-                    <Circle key={clave} center={[lat, lon]} radius={estilo.radio || 300}
+                    <Circle key={clave} center={[lat, lon]} radius={estilo.radio || 300} eventHandlers={eventos}
                         pathOptions={{
                             color: estilo.borde || color,
                             fillColor: estilo.relleno || color,

@@ -78,6 +78,8 @@ export default function SideBar({ navLinks }) {
 
         {/* Botón Hamburger */}
         <button
+          aria-label="Abrir menú"
+          aria-expanded={open}
           onClick={() => {
             setOpen(true);
             setShowHamburger(false);
@@ -121,7 +123,8 @@ export default function SideBar({ navLinks }) {
           
           {/* Botón Cerrar */}
           <button
-            className="absolute top-8 right-14 focus:outline-none"
+            className="absolute top-8 right-14 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            aria-label="Cerrar menú"
             onClick={() => setOpen(false)}
           >
             <svg
