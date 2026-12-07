@@ -38,6 +38,9 @@ export const canar = {
         },
     ],
 
+    // Filtro por territorio (Tarea 6, paso 4). Los cantones son los de la encuesta.
+    filtros: [{ id: "canton", etiqueta: "Cantón", capa: "empresas", campo: "canton" }],
+
     resumen: [
         { titulo: "Empresas por cantón", capa: "empresas", tipo: "conteo", agruparPor: "canton", columnas: ["Cantón", "Total"] },
         { titulo: "Empresas por parroquia", capa: "empresas", tipo: "conteo", agruparPor: "parroquia", columnas: ["Parroquia", "Total"] },
