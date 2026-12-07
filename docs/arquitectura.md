@@ -215,7 +215,7 @@ Al prender una capa, queda encima de las que ya estaban y les tapa el clic. Con 
 
 #### Texto fijo sobre cada polígono
 
-Para mostrar siempre el número de cada cuadra, sin hacer clic: `etiqueta: "id_cuadra"`. Con `estilo.opacidadEtiqueta` se hace más transparente (0,85 por defecto).
+Para mostrar siempre el número de cada cuadra, sin hacer clic: `etiqueta: "id_cuadra"`. Con `estilo.opacidadEtiqueta` se hace más transparente (0,85 por defecto). Con `estilo.etiquetaSinFondo: true` se muestra solo el texto, sin el recuadro blanco, para que no tape el color.
 
 #### Popup con lista
 

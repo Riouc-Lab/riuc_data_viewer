@@ -32,7 +32,7 @@ export const bellavista = {
             grupo: "vista",
             geometria: "/data/cuadras_bellavista.geojson",
             etiqueta: "id_cuadra",
-            estilo: { colorEn: "ambos", grosor: 2, opacidad: 0.2, opacidadEtiqueta: 0.5 },
+            estilo: { colorEn: "ambos", grosor: 2, opacidad: 0.6, opacidadEtiqueta: 1, etiquetaSinFondo: true },
             clasificacion: {
                 tipo: "categorias",
                 campo: "color",
