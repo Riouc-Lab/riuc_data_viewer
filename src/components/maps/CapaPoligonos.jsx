@@ -25,7 +25,7 @@ export default function CapaPoligonos({ capa, entidades }) {
         if (capa.popup) capaLeaflet.bindPopup(crearPopupHtml(entidad.properties, capa.popup));
         if (capa.etiqueta) {
             capaLeaflet.bindTooltip(String(entidad.properties?.[capa.etiqueta] ?? ""), {
-                permanent: true, direction: "center", opacity: 0.85,
+                permanent: true, direction: "center", opacity: capa.estilo?.opacidadEtiqueta ?? 0.85,
             });
         }
         capaLeaflet.on({
@@ -34,5 +34,8 @@ export default function CapaPoligonos({ capa, entidades }) {
         });
     };
 
-    return <GeoJSON data={coleccion} style={estilo} onEachFeature={alCrearEntidad} />;
+    // alFondo: la capa queda debajo de las demás aunque se apague y se vuelva a prender, para no taparles el clic.
+    const eventos = capa.estilo?.alFondo ? { add: (e) => e.target.bringToBack() } : undefined;
+
+    return <GeoJSON data={coleccion} style={estilo} onEachFeature={alCrearEntidad} eventHandlers={eventos} />;
 }
