@@ -16,6 +16,20 @@ export const bellavista = {
 
     grupos: { vista: "Ingresos de Bellavista" },
 
+    // Textos de ejemplo (sección 8 del informe de tareas). El responsable entregará los definitivos.
+    fichaMetodologica: {
+        objetivo: "Mostrar el nivel de ingreso promedio por cuadra en la parroquia Bellavista de Cuenca.",
+        fuente: "Ejemplo: levantamiento del Observatorio por cuadra, relacionado con la encuesta de barreras de acceso a la salud bucal.",
+        periodo: "Ejemplo: 2024–2025.",
+        cobertura: "Ejemplo: 155 cuadras de la parroquia Bellavista.",
+        unidad: "Ejemplo: ingreso promedio mensual por cuadra, en dólares.",
+        clasificacion: "Ejemplo: 5 niveles (bajo a alto) y \"Datos inconclusos\".",
+        limitaciones: "Ejemplo: 31 cuadras sin dato completo; valores declarados por los encuestados.",
+        ultimaActualizacion: "Ejemplo: noviembre de 2026.",
+        comoCitar: "Ejemplo: RIOUC (2026). Geovisor de ingresos de Bellavista. Universidad Católica de Cuenca.",
+        contacto: "Ejemplo: correo del observatorio.",
+    },
+
     capas: [
         {
             id: "parroquias",

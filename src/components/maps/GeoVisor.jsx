@@ -7,6 +7,7 @@ import Leyenda from "./Leyenda";
 import EstadoCarga from "./EstadoCarga";
 import TablaResumen from "./TablaResumen";
 import BotonDescarga from "./BotonDescarga";
+import FichaMetodologica from "./FichaMetodologica";
 import useDatosCapas from "./useDatosCapas";
 
 const MapaBase = dynamic(() => import("./MapaBase"), {
@@ -69,6 +70,8 @@ export default function GeoVisor({ config }) {
                     </>
                 )}
 
+                <FichaMetodologica ficha={config.fichaMetodologica} observatorio={config.observatorio} />
+
                 <button type="button" aria-expanded={panelAbierto} aria-controls="panel-geovisor"
                     onClick={() => setPanelAbierto(!panelAbierto)}
                     className="mt-4 w-full rounded border border-gray-500 px-3 py-2 text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300 lg:hidden">
@@ -127,4 +130,4 @@ export default function GeoVisor({ config }) {
             </section>
         </div>
     );
-}
+}
