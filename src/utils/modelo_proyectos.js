@@ -17,9 +17,8 @@ export const lista_proyectos = [
     date: "2024-04-15",
     additionalDescription: "Observatorio de Fenómenos Socioeconómicos",
   },
-  /* 
   {
-    Image: "/img/g-salud-bucal-bellavista.png",
+    Image: "/img/g-salud-bucal-bellavista.jpg",
     id: 3,
     to: "/proyectos/saludbucal",
     name: "Estudio en Bellavista",
@@ -27,5 +26,4 @@ export const lista_proyectos = [
     date: "2025-03-20",
     additionalDescription: "Observatorio de Salud Pública",
   },
-  */
 ];
