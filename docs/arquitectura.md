@@ -140,6 +140,7 @@ export const indicadorAzuayConfig = {
     periodo: "2026",
     cobertura: "15 cantones de la provincia del Azuay.",
     unidad: "Índice porcentual (0 a 100).",
+    metodo: "Promedio del indicador por cantón, unido a su límite cantonal.",
     clasificacion: "5 rangos por cuantiles.",
     limitaciones: "Datos agregados a nivel cantonal.",
     ultimaActualizacion: "Noviembre de 2026",
@@ -149,6 +150,8 @@ export const indicadorAzuayConfig = {
   },
 };
 ```
+
+La plantilla muestra `fichaMetodologica` con el botón "Ver ficha metodológica" (`FichaMetodologica.jsx`). Solo aparecen los campos con texto, en este orden: observatorio, objetivo, fuente, periodo, cobertura, unidad, metodo, clasificacion, limitaciones, ultimaActualizacion, comoCitar y contacto. Si la ficha no trae `observatorio`, se usa el del geovisor.
 
 ### 5.6. Opciones extra de la ficha
 

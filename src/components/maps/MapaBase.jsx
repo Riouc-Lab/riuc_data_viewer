@@ -79,10 +79,43 @@ function SincronizadorVista({ idMapa, vistaSincronizada, alCambiarVista }) {
     return null;
 }
 
+// Pone en español los nombres de los controles de Leaflet (los lee el lector de pantalla).
+function TextosControles() {
+    const map = useMap();
+    useEffect(() => {
+        const contenedor = map.getContainer();
+        contenedor.setAttribute("aria-label", "Mapa. Usa las flechas para moverte y las teclas + y - para acercar o alejar.");
+        // Los controles (+, -, pantalla completa, fondos) van antes que las capas en el orden del Tab.
+        // Solo cambia el orden en el código: en pantalla siguen en las esquinas.
+        const controles = contenedor.querySelector(".leaflet-control-container");
+        if (controles && contenedor.firstChild !== controles) contenedor.insertBefore(controles, contenedor.firstChild);
+        const textos = [
+            [".leaflet-control-zoom-in", "Acercar"],
+            [".leaflet-control-zoom-out", "Alejar"],
+            [".leaflet-control-layers-toggle", "Elegir fondo de mapa"],
+        ];
+        textos.forEach(([selector, texto]) => {
+            const boton = contenedor.querySelector(selector);
+            if (boton) {
+                boton.setAttribute("title", texto);
+                boton.setAttribute("aria-label", texto);
+            }
+        });
+    }, [map]);
+    return null;
+}
+
 export default function MapaBase({ vista, capas, datos, idMapa = "principal", vistaSincronizada = null, alCambiarVista = null }) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
-        <MapContainer center={vista.centro} zoom={vista.zoom} scrollWheelZoom fullscreenControl className="h-full w-full">
+        <MapContainer
+            center={vista.centro}
+            zoom={vista.zoom}
+            scrollWheelZoom
+            fullscreenControl
+            fullscreenControlOptions={{ title: "Pantalla completa", titleCancel: "Salir de pantalla completa" }}
+            className="h-full w-full"
+        >
             <LayersControl position="topright">
                 {FONDOS.map((f) => (
                     <LayersControl.BaseLayer key={f.nombre} name={f.nombre} checked={f.nombre === fondo}>
@@ -98,6 +131,7 @@ export default function MapaBase({ vista, capas, datos, idMapa = "principal", vi
                     alCambiarVista={alCambiarVista}
                 />
             )}
+            <TextosControles />
             {capas.map((capa) => {
                 const Componente = COMPONENTES[capa.tipo];
                 return Componente ? <Componente key={capa.id} capa={capa} entidades={datos[capa.id] || []} /> : null;
