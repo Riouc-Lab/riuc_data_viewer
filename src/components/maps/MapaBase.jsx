@@ -2,10 +2,10 @@
 import "leaflet/dist/leaflet.css";
 import "leaflet.fullscreen";
 import "leaflet.fullscreen/dist/Control.FullScreen.css";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
-import { MapContainer, LayersControl, TileLayer, ScaleControl, useMap } from "react-leaflet";
+import { MapContainer, LayersControl, TileLayer, ScaleControl, useMap, useMapEvents } from "react-leaflet";
 import CapaPoligonos from "./CapaPoligonos";
 import CapaPuntos from "./CapaPuntos";
 
@@ -38,6 +38,47 @@ const FONDOS = [
 
 const COMPONENTES = { poligonos: CapaPoligonos, puntos: CapaPuntos, calor: CapaCalor };
 
+function SincronizadorVista({ idMapa, vistaSincronizada, alCambiarVista }) {
+    const map = useMap();
+    const ignorarEventoRef = useRef(false);
+
+    useEffect(() => {
+        if (!vistaSincronizada || vistaSincronizada.origen === idMapa) return;
+        const actual = map.getCenter();
+        const zoomActual = map.getZoom();
+        const mismoCentro =
+            Math.abs(actual.lat - vistaSincronizada.centro[0]) < 1e-6 &&
+            Math.abs(actual.lng - vistaSincronizada.centro[1]) < 1e-6;
+        if (mismoCentro && zoomActual === vistaSincronizada.zoom) return;
+
+        ignorarEventoRef.current = true;
+        map.setView(vistaSincronizada.centro, vistaSincronizada.zoom, { animate: false });
+    }, [idMapa, map, vistaSincronizada]);
+
+    useMapEvents({
+        moveend() {
+            if (!alCambiarVista) return;
+            if (ignorarEventoRef.current) {
+                ignorarEventoRef.current = false;
+                return;
+            }
+            const c = map.getCenter();
+            alCambiarVista(idMapa, [c.lat, c.lng], map.getZoom());
+        },
+        zoomend() {
+            if (!alCambiarVista) return;
+            if (ignorarEventoRef.current) {
+                ignorarEventoRef.current = false;
+                return;
+            }
+            const c = map.getCenter();
+            alCambiarVista(idMapa, [c.lat, c.lng], map.getZoom());
+        },
+    });
+
+    return null;
+}
+
 // Pone en español los nombres de los controles de Leaflet (los lee el lector de pantalla).
 function TextosControles() {
     const map = useMap();
@@ -64,7 +105,7 @@ function TextosControles() {
     return null;
 }
 
-export default function MapaBase({ vista, capas, datos }) {
+export default function MapaBase({ vista, capas, datos, idMapa = "principal", vistaSincronizada = null, alCambiarVista = null }) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
         <MapContainer
@@ -83,6 +124,13 @@ export default function MapaBase({ vista, capas, datos }) {
                 ))}
             </LayersControl>
             <ScaleControl imperial={false} />
+            {alCambiarVista && (
+                <SincronizadorVista
+                    idMapa={idMapa}
+                    vistaSincronizada={vistaSincronizada}
+                    alCambiarVista={alCambiarVista}
+                />
+            )}
             <TextosControles />
             {capas.map((capa) => {
                 const Componente = COMPONENTES[capa.tipo];
