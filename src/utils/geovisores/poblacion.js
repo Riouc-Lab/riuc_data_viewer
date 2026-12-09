@@ -16,6 +16,20 @@ export const poblacion = {
     observatorio: "Observatorio de Fenómenos Socioeconómicos",
     vistaInicial: { centro: [-1.598653, -78.180479], zoom: 6.5, fondoPorDefecto: "OpenStreetMap" },
 
+    // Textos de ejemplo (sección 8 del informe de tareas). El responsable entregará los definitivos.
+    fichaMetodologica: {
+        objetivo: "Mostrar cómo se distribuye la población del Ecuador entre sus provincias.",
+        fuente: "Ejemplo: proyecciones de población del INEC.",
+        periodo: "Ejemplo: 2020.",
+        cobertura: "Ejemplo: 24 provincias y zona no delimitada.",
+        unidad: "Ejemplo: habitantes por provincia.",
+        clasificacion: "Ejemplo: 5 rangos por cuantiles.",
+        limitaciones: "Ejemplo: son proyecciones, no datos de censo.",
+        ultimaActualizacion: "Ejemplo: noviembre de 2026.",
+        comoCitar: "Ejemplo: RIOUC (2026). Geovisor Población del Ecuador 2020. Universidad Católica de Cuenca.",
+        contacto: "Ejemplo: correo del observatorio.",
+    },
+
     capas: [
         {
             id: "provincias",
