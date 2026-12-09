@@ -10,11 +10,25 @@ export const bellavista = {
     nombre: "saludbucal",
     titulo: "Geovisor Interactivo de Ingresos - Parroquia de Bellavista",
     descripcion:
-        "Este geovisor interactivo permite visualizar información del ingreso promedio en la parroquia de Bellavista. Los datos se mostrarán divididos por cuadras y categorizados en 5 clases correspondientes a distintos grupos de ingresos.",
+        "Este geovisor interactivo permite visualizar información del ingreso promedio, en dólares (USD), en la parroquia de Bellavista. Los datos se mostrarán divididos por cuadras y categorizados en 5 clases correspondientes a distintos grupos de ingresos.",
     observatorio: "Observatorio de Salud Pública",
     vistaInicial: { centro: [-2.891565, -79.005958], zoom: 15, fondoPorDefecto: "OpenStreetMap" },
 
     grupos: { vista: "Ingresos de Bellavista" },
+
+    // Textos de ejemplo (sección 8 del informe de tareas). El responsable entregará los definitivos.
+    fichaMetodologica: {
+        objetivo: "Mostrar el nivel de ingreso promedio por cuadra en la parroquia Bellavista de Cuenca.",
+        fuente: "Ejemplo: levantamiento del Observatorio por cuadra, relacionado con la encuesta de barreras de acceso a la salud bucal.",
+        periodo: "Ejemplo: 2024–2025.",
+        cobertura: "Ejemplo: 155 cuadras de la parroquia Bellavista.",
+        unidad: "Ejemplo: ingreso promedio mensual por cuadra, en dólares.",
+        clasificacion: "Ejemplo: 5 niveles (bajo a alto) y \"Datos inconclusos\".",
+        limitaciones: "Ejemplo: 31 cuadras sin dato completo; valores declarados por los encuestados.",
+        ultimaActualizacion: "Ejemplo: noviembre de 2026.",
+        comoCitar: "Ejemplo: RIOUC (2026). Geovisor de ingresos de Bellavista. Universidad Católica de Cuenca.",
+        contacto: "Ejemplo: correo del observatorio.",
+    },
 
     capas: [
         {

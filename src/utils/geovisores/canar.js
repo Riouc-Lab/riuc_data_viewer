@@ -8,6 +8,20 @@ export const canar = {
     observatorio: "Observatorio de Fenómenos Socioeconómicos",
     vistaInicial: { centro: [-2.506314, -79.024609], zoom: 12.5, fondoPorDefecto: "OpenStreetMap" },
 
+    // Textos de ejemplo (sección 8 del informe de tareas). El responsable entregará los definitivos.
+    fichaMetodologica: {
+        objetivo: "Ubicar las organizaciones productivas encuestadas en la provincia de Cañar y su actividad.",
+        fuente: "Ejemplo: encuesta del Observatorio a organizaciones productivas de Cañar.",
+        periodo: "Ejemplo: 2024.",
+        cobertura: "Ejemplo: 42 organizaciones en 4 cantones.",
+        unidad: "Ejemplo: organización (un punto por organización).",
+        clasificacion: "Ejemplo: color por tipo de actividad.",
+        limitaciones: "Ejemplo: incluye solo las organizaciones encuestadas.",
+        ultimaActualizacion: "Ejemplo: noviembre de 2026.",
+        comoCitar: "Ejemplo: RIOUC (2026). Geovisor Empresas en Cañar. Universidad Católica de Cuenca.",
+        contacto: "Ejemplo: correo del observatorio.",
+    },
+
     capas: [
         {
             id: "provincias",
