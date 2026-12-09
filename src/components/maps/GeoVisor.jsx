@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import PanelCapas from "./PanelCapas";
@@ -9,6 +9,7 @@ import TablaResumen from "./TablaResumen";
 import ComparadorCapas from "./ComparadorCapas";
 import BotonDescarga from "./BotonDescarga";
 import FichaMetodologica from "./FichaMetodologica";
+import BotonExportar from "./BotonExportar";
 import useDatosCapas from "./useDatosCapas";
 
 const MapaBase = dynamic(() => import("./MapaBase"), {
@@ -38,6 +39,7 @@ export default function GeoVisor({ config }) {
     const [comparando, setComparando] = useState(false);
     const [capaIzqId, setCapaIzqId] = useState(() => config.capas[0]?.id || "");
     const [capaDerId, setCapaDerId] = useState(() => config.capas[1]?.id || config.capas[0]?.id || "");
+    const mapaRef = useRef(null);
 
     const alternarCapa = (id) => setVisibles((prev) => ({ ...prev, [id]: !prev[id] }));
     const elegirEnGrupo = (grupo, id) =>
@@ -80,8 +82,8 @@ export default function GeoVisor({ config }) {
 
                 <FichaMetodologica ficha={config.fichaMetodologica} observatorio={config.observatorio} />
 
-                {puedeComparar && (
-                    <div className="mt-3">
+                <div className="mt-3 flex flex-wrap gap-2">
+                    {puedeComparar && (
                         <button
                             type="button"
                             aria-pressed={comparando}
@@ -92,8 +94,15 @@ export default function GeoVisor({ config }) {
                         >
                             {comparando ? "Salir de comparación" : "Comparar capas"}
                         </button>
-                    </div>
-                )}
+                    )}
+                    {estado === "listo" && (
+                        <BotonExportar
+                            contenedorRef={mapaRef}
+                            config={config}
+                            capasVisibles={comparando && capaIzq ? [capaIzq] : capasVisibles}
+                        />
+                    )}
+                </div>
 
                 <button type="button" aria-expanded={panelAbierto} aria-controls="panel-geovisor"
                     onClick={() => setPanelAbierto(!panelAbierto)}
@@ -160,7 +169,7 @@ export default function GeoVisor({ config }) {
                 </footer>
             </aside>
 
-            <section aria-label={`Mapa: ${config.titulo}`}
+            <section ref={mapaRef} aria-label={`Mapa: ${config.titulo}`}
                 className={`relative isolate order-1 ${comparando && puedeComparar ? "min-h-[620px] md:h-[60vh]" : "h-[60vh] min-h-[320px]"} lg:order-2 lg:h-full lg:flex-1`}>
                 {comparando && puedeComparar ? (
                     <ComparadorCapas
