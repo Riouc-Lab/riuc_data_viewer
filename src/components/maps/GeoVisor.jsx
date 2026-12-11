@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import PanelCapas from "./PanelCapas";
@@ -8,32 +9,51 @@ import EstadoCarga from "./EstadoCarga";
 import TablaResumen from "./TablaResumen";
 import ComparadorCapas from "./ComparadorCapas";
 import BotonDescarga from "./BotonDescarga";
+import CompartirVista from "./CompartirVista";
 import FichaMetodologica from "./FichaMetodologica";
 import useDatosCapas from "./useDatosCapas";
+import { escribirVista, leerVista } from "./vistaUrl";
 
 const MapaBase = dynamic(() => import("./MapaBase"), {
     ssr: false,
     loading: () => <EstadoCarga estado="cargando" mensaje="Cargando mapa..." />,
 });
 
-function visiblesIniciales(capas) {
-    const visibles = {};
-    const gruposUsados = new Set();
-    capas.forEach((c) => {
-        let visible = Boolean(c.visiblePorDefecto);
-        if (visible && c.grupo) {
-            if (gruposUsados.has(c.grupo)) visible = false;
-            else gruposUsados.add(c.grupo);
-        }
-        visibles[c.id] = visible;
-    });
-    return visibles;
+// Las páginas de los geovisores son estáticas: en Next 16, leer la URL con useSearchParams
+// necesita un Suspense. Mientras tanto (y en el HTML del servidor) se ve la vista inicial.
+export default function GeoVisor({ config }) {
+    return (
+        <Suspense fallback={<GeoVisorContenido config={config} parametros={null} />}>
+            <GeoVisorConUrl config={config} />
+        </Suspense>
+    );
 }
 
-export default function GeoVisor({ config }) {
+function GeoVisorConUrl({ config }) {
+    const parametros = useSearchParams();
+    return <GeoVisorContenido config={config} parametros={parametros} />;
+}
+
+function GeoVisorContenido({ config, parametros }) {
+    // La vista de la URL se lee una sola vez, al abrir; después la URL sigue al mapa.
+    const [inicio] = useState(() => leerVista(parametros, config));
     const { estado, datos, fallidas, reintentar } = useDatosCapas(config.capas);
-    const [visibles, setVisibles] = useState(() => visiblesIniciales(config.capas));
+    const [visibles, setVisibles] = useState(inicio.visibles);
+    const [vistaMapa, setVistaMapa] = useState({ centro: inicio.centro, zoom: inicio.zoom });
     const [panelAbierto, setPanelAbierto] = useState(false);
+
+    const alMover = useCallback((centro, zoom) => setVistaMapa({ centro, zoom }), []);
+
+    // Actualiza la URL sin recargar ni agregar pasos al historial. Si la URL traía un
+    // parámetro inválido, aquí se quita.
+    useEffect(() => {
+        if (!parametros) return;
+        const actual = window.location.search.replace(/^\?/, "");
+        const nuevo = escribirVista(new URLSearchParams(actual), { visibles, ...vistaMapa }, config);
+        if (nuevo !== actual) {
+            window.history.replaceState(null, "", `${window.location.pathname}${nuevo ? `?${nuevo}` : ""}${window.location.hash}`);
+        }
+    }, [parametros, visibles, vistaMapa, config]);
     const [descripcionVisible, setDescripcionVisible] = useState(false);
     const [comparando, setComparando] = useState(false);
     const [capaIzqId, setCapaIzqId] = useState(() => config.capas[0]?.id || "");
@@ -53,6 +73,7 @@ export default function GeoVisor({ config }) {
     const puedeComparar = capasComparables.length >= 2;
     const capaIzq = capasComparables.find((c) => c.id === capaIzqId) || capasComparables[0];
     const capaDer = capasComparables.find((c) => c.id === capaDerId) || capasComparables[1] || capasComparables[0];
+    const vistaActual = { ...config.vistaInicial, centro: vistaMapa.centro, zoom: vistaMapa.zoom };
 
     return (
         <div className="flex flex-col bg-gray-900 text-white lg:h-[calc(100vh-5rem)] lg:flex-row">
@@ -153,6 +174,7 @@ export default function GeoVisor({ config }) {
                     {estado === "listo" && config.descarga && config.descarga.habilitada !== false && (
                         <BotonDescarga config={config} entidades={datos[config.descarga.capa] || []} />
                     )}
+                    <CompartirVista />
                 </div>
 
                 <footer className="mt-6 border-t border-gray-700 pt-3 text-center text-xs text-gray-400">
@@ -162,18 +184,21 @@ export default function GeoVisor({ config }) {
 
             <section aria-label={`Mapa: ${config.titulo}`}
                 className={`relative isolate order-1 ${comparando && puedeComparar ? "min-h-[620px] md:h-[60vh]" : "h-[60vh] min-h-[320px]"} lg:order-2 lg:h-full lg:flex-1`}>
+                {/* Al entrar o salir de la comparación, los mapas abren donde estaba la vista. */}
                 {comparando && puedeComparar ? (
                     <ComparadorCapas
                         MapaBase={MapaBase}
-                        vista={config.vistaInicial}
+                        vista={vistaActual}
                         capaA={capaIzq}
                         capaB={capaDer}
                         datos={datos}
                         estado={estado}
+                        onMover={parametros ? alMover : undefined}
                     />
                 ) : (
                     <>
-                        <MapaBase vista={config.vistaInicial} capas={estado === "listo" ? capasVisibles : []} datos={datos} />
+                        <MapaBase vista={vistaActual} capas={estado === "listo" ? capasVisibles : []} datos={datos}
+                            onMover={parametros ? alMover : undefined} />
                         {estado === "listo" && (
                             <div className="absolute bottom-8 left-2 z-[1000]">
                                 <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} />

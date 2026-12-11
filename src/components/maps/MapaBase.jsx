@@ -38,6 +38,17 @@ const FONDOS = [
 
 const COMPONENTES = { poligonos: CapaPoligonos, puntos: CapaPuntos, calor: CapaCalor };
 
+// Avisa el centro y el zoom cada vez que el mapa termina de moverse (para el enlace de la vista).
+function SeguirVista({ onMover }) {
+    const mapa = useMapEvents({
+        moveend: () => {
+            const { lat, lng } = mapa.getCenter();
+            onMover([lat, lng], mapa.getZoom());
+        },
+    });
+    return null;
+}
+
 function SincronizadorVista({ idMapa, vistaSincronizada, alCambiarVista }) {
     const map = useMap();
     const ignorarEventoRef = useRef(false);
@@ -105,7 +116,9 @@ function TextosControles() {
     return null;
 }
 
-export default function MapaBase({ vista, capas, datos, idMapa = "principal", vistaSincronizada = null, alCambiarVista = null }) {
+export default function MapaBase({
+    vista, capas, datos, onMover, idMapa = "principal", vistaSincronizada = null, alCambiarVista = null,
+}) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
         <MapContainer
@@ -116,6 +129,7 @@ export default function MapaBase({ vista, capas, datos, idMapa = "principal", vi
             fullscreenControlOptions={{ title: "Pantalla completa", titleCancel: "Salir de pantalla completa" }}
             className="h-full w-full"
         >
+            {onMover && <SeguirVista onMover={onMover} />}
             <LayersControl position="topright">
                 {FONDOS.map((f) => (
                     <LayersControl.BaseLayer key={f.nombre} name={f.nombre} checked={f.nombre === fondo}>
