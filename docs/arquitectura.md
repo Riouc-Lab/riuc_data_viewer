@@ -304,6 +304,21 @@ La URL del geovisor sigue al mapa (`src/components/maps/vistaUrl.js`), sin cambi
 - Los demás parámetros de la URL se conservan (por ejemplo, los filtros del paso 4).
 - Las páginas son estáticas: `GeoVisor` lee la URL con `useSearchParams` dentro de un `Suspense`. El HTML del servidor muestra la vista inicial.
 
+#### Filtros por territorio
+
+`filtros` en la ficha agrega al panel un selector por filtro (`src/components/maps/filtros.js` y `FiltrosTerritorio.jsx`):
+
+```js
+filtros: [
+  { id: "canton", etiqueta: "Cantón", capa: "empresas-circulos", campo: "canton" },   // Cañar
+  { id: "nivel", etiqueta: "Nivel de ingreso", capa: "cuadras", campo: "color" },     // Bellavista
+],
+```
+
+- El filtro deja en la capa `capa` solo las entidades cuyo `campo` tiene el valor elegido. **El mapa, la leyenda, las tablas y la descarga** usan los datos filtrados y dicen qué filtro está activo. El CSV agrega la fila "Filtro" y el nombre del archivo lleva el filtro (`…_canton_azogues.csv`).
+- Las opciones salen de los datos, con su cantidad. Si la capa colorea por categorías ese mismo campo, se usan las etiquetas de la leyenda (por ejemplo, "Nivel 2 (medio-bajo)"). Si alguna entidad no tiene el dato, aparece "Sin datos" (o la etiqueta de `sinDatos`, como "Datos inconclusos").
+- En la URL el filtro va con su `id`: `?canton=Azogues`, `?nivel=3`, `?nivel=sin-datos`. Un valor que no existe se ignora y se quita de la URL. El `id` no puede ser `capa`, `z`, `lat` ni `lng`.
+
 #### Componentes viejos
 
 `Map.jsx`, `DynamicMap.jsx` y los tres `HeatMapBellavista` se borraron al terminar de migrar los 3 geovisores (paso 7).

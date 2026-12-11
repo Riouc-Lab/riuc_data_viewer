@@ -120,6 +120,15 @@ test("generarCsv: ordenarPor de la ficha cambia el campo de orden", () => {
     assert.deepEqual(filas.slice(-3, -1), ["2;BOLÍVAR", "3;CAÑAR"]);
 });
 
+test("generarCsv y generarGeoJson: con filtro activo lo dicen en los metadatos", () => {
+    const csv = generarCsv(config, entidades, { fecha: FECHA, filtros: ["Cantón: Azogues"] });
+    assert.match(csv, /\r\nFiltro;Cantón: Azogues\r\n\r\nCampo;Descripción/);
+    assert.doesNotMatch(generarCsv(config, entidades, { fecha: FECHA }), /Filtro;/);
+    assert.equal(JSON.parse(generarGeoJson(config, entidades, { fecha: FECHA, filtros: ["Nivel: Nivel 2"] })).metadatos.filtro, "Nivel: Nivel 2");
+    assert.equal(JSON.parse(generarGeoJson(config, entidades, { fecha: FECHA })).metadatos.filtro, undefined);
+    assert.equal(nombreArchivo(["prueba_empresas_canar", "Cantón: La Troncal"].join("_"), "csv"), "prueba_empresas_canar_canton_la_troncal.csv");
+});
+
 test("nombreArchivo: sin tildes, espacios ni caracteres raros", () => {
     assert.equal(nombreArchivo("Población Ecuador 2020", "csv"), "poblacion_ecuador_2020.csv");
     assert.equal(nombreArchivo("../../x", "geojson"), "x.geojson");

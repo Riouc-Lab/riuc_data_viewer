@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -11,8 +11,12 @@ import ComparadorCapas from "./ComparadorCapas";
 import BotonDescarga from "./BotonDescarga";
 import CompartirVista from "./CompartirVista";
 import FichaMetodologica from "./FichaMetodologica";
+import FiltrosTerritorio from "./FiltrosTerritorio";
 import useDatosCapas from "./useDatosCapas";
 import { escribirVista, leerVista } from "./vistaUrl";
+import {
+    aplicarFiltros, describirFiltros, escribirFiltros, leerFiltros, opcionesDeFiltros, seleccionValida,
+} from "./filtros";
 
 const MapaBase = dynamic(() => import("./MapaBase"), {
     ssr: false,
@@ -42,18 +46,34 @@ function GeoVisorContenido({ config, parametros }) {
     const [vistaMapa, setVistaMapa] = useState({ centro: inicio.centro, zoom: inicio.zoom });
     const [panelAbierto, setPanelAbierto] = useState(false);
 
+    const [seleccion, setSeleccion] = useState(() => leerFiltros(parametros, config.filtros));
+
     const alMover = useCallback((centro, zoom) => setVistaMapa({ centro, zoom }), []);
 
-    // Actualiza la URL sin recargar ni agregar pasos al historial. Si la URL traía un
-    // parámetro inválido, aquí se quita.
+    // Filtros (paso 4). Las opciones salen de los datos sin filtrar; un valor que no está entre
+    // las opciones (por ejemplo, de un enlace viejo) se ignora.
+    const listo = estado === "listo";
+    const opciones = useMemo(() => (listo ? opcionesDeFiltros(config, datos) : {}), [listo, config, datos]);
+    const filtroActivo = useMemo(() => seleccionValida(config.filtros, seleccion, opciones), [config.filtros, seleccion, opciones]);
+    const datosFiltrados = useMemo(() => aplicarFiltros(datos, config.filtros, filtroActivo), [datos, config.filtros, filtroActivo]);
+    const filtrosPorCapa = useMemo(() => Object.fromEntries(config.capas.map((c) => [c.id, describirFiltros(config.filtros, filtroActivo, opciones, c.id)])),
+        [config.capas, config.filtros, filtroActivo, opciones]);
+    const clavesCapas = Object.fromEntries(Object.entries(filtrosPorCapa).map(([id, textos]) => [id, textos.join("|")]));
+    const totales = Object.fromEntries((config.filtros || []).map((f) => [f.id, { filtradas: datosFiltrados[f.capa]?.length ?? 0, todas: datos[f.capa]?.length ?? 0 }]));
+
+    const cambiarFiltro = (id, valor) => setSeleccion((prev) => ({ ...prev, [id]: valor }));
+
+    // Actualiza la URL sin recargar ni agregar pasos al historial. Espera a que carguen los
+    // datos, porque recién ahí se sabe si el filtro de la URL es válido. Lo inválido se quita.
     useEffect(() => {
-        if (!parametros) return;
+        if (!parametros || !listo) return;
         const actual = window.location.search.replace(/^\?/, "");
-        const nuevo = escribirVista(new URLSearchParams(actual), { visibles, ...vistaMapa }, config);
+        const conVista = escribirVista(new URLSearchParams(actual), { visibles, ...vistaMapa }, config);
+        const nuevo = escribirFiltros(new URLSearchParams(conVista), config.filtros, filtroActivo);
         if (nuevo !== actual) {
             window.history.replaceState(null, "", `${window.location.pathname}${nuevo ? `?${nuevo}` : ""}${window.location.hash}`);
         }
-    }, [parametros, visibles, vistaMapa, config]);
+    }, [parametros, listo, visibles, vistaMapa, filtroActivo, config]);
     const [descripcionVisible, setDescripcionVisible] = useState(false);
     const [comparando, setComparando] = useState(false);
     const [capaIzqId, setCapaIzqId] = useState(() => config.capas[0]?.id || "");
@@ -161,18 +181,25 @@ function GeoVisorContenido({ config, parametros }) {
                         <PanelCapas capas={capasComparables} titulosGrupos={config.grupos} visibles={visibles}
                             onAlternar={alternarCapa} onElegirEnGrupo={elegirEnGrupo} />
                     )}
-                    {estado === "listo" && config.resumen?.length > 0 && (
+                    {/* Los filtros también se aplican a los dos mapas de la comparación. */}
+                    {listo && (
+                        <FiltrosTerritorio filtros={config.filtros} opciones={opciones} seleccion={filtroActivo} totales={totales}
+                            onCambiar={cambiarFiltro} onLimpiar={() => setSeleccion({})} />
+                    )}
+                    {listo && config.resumen?.length > 0 && (
                         <section aria-labelledby="titulo-resumen">
                             <h2 id="titulo-resumen" className="mb-2 text-lg font-semibold">Tablas</h2>
                             <div className="space-y-2">
                                 {config.resumen.map((r) => (
-                                    <TablaResumen key={r.titulo} resumen={r} entidades={datos[r.capa] || []} />
+                                    <TablaResumen key={r.titulo} resumen={r} entidades={datosFiltrados[r.capa] || []}
+                                        filtros={filtrosPorCapa[r.capa]} />
                                 ))}
                             </div>
                         </section>
                     )}
-                    {estado === "listo" && config.descarga && config.descarga.habilitada !== false && (
-                        <BotonDescarga config={config} entidades={datos[config.descarga.capa] || []} />
+                    {listo && config.descarga && config.descarga.habilitada !== false && (
+                        <BotonDescarga config={config} entidades={datosFiltrados[config.descarga.capa] || []}
+                            filtros={filtrosPorCapa[config.descarga.capa]} />
                     )}
                     <CompartirVista />
                 </div>
@@ -191,23 +218,25 @@ function GeoVisorContenido({ config, parametros }) {
                         vista={vistaActual}
                         capaA={capaIzq}
                         capaB={capaDer}
-                        datos={datos}
+                        datos={datosFiltrados}
                         estado={estado}
                         onMover={parametros ? alMover : undefined}
+                        filtrosPorCapa={filtrosPorCapa}
+                        clavesCapas={clavesCapas}
                     />
                 ) : (
                     <>
-                        <MapaBase vista={vistaActual} capas={estado === "listo" ? capasVisibles : []} datos={datos}
-                            onMover={parametros ? alMover : undefined} />
-                        {estado === "listo" && (
+                        <MapaBase vista={vistaActual} capas={listo ? capasVisibles : []} datos={datosFiltrados}
+                            onMover={parametros ? alMover : undefined} clavesCapas={clavesCapas} />
+                        {listo && (
                             <div className="absolute bottom-8 left-2 z-[1000]">
-                                <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} />
+                                <Leyenda capas={capasVisibles.filter((c) => datos[c.id])} datos={datosFiltrados} filtrosPorCapa={filtrosPorCapa} />
                             </div>
                         )}
                     </>
                 )}
                 <EstadoCarga estado={estado} onReintentar={reintentar} />
-                {estado === "listo" && fallidas.length > 0 && (
+                {listo && fallidas.length > 0 && (
                     <div
                         role="alert"
                         className="absolute left-1/2 top-2 z-[1000] flex max-w-[90%] -translate-x-1/2 items-center gap-3 rounded bg-white px-3 py-2 text-sm text-gray-800 shadow"

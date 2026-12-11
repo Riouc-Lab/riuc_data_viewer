@@ -116,8 +116,10 @@ function TextosControles() {
     return null;
 }
 
+// clavesCapas: un texto por capa que cambia cuando cambia su filtro. Se usa en la key para
+// volver a dibujar la capa, porque GeoJSON de react-leaflet no se actualiza solo con data nueva.
 export default function MapaBase({
-    vista, capas, datos, onMover, idMapa = "principal", vistaSincronizada = null, alCambiarVista = null,
+    vista, capas, datos, onMover, clavesCapas = {}, idMapa = "principal", vistaSincronizada = null, alCambiarVista = null,
 }) {
     const fondo = vista.fondoPorDefecto || "OpenStreetMap";
     return (
@@ -148,7 +150,7 @@ export default function MapaBase({
             <TextosControles />
             {capas.map((capa) => {
                 const Componente = COMPONENTES[capa.tipo];
-                return Componente ? <Componente key={capa.id} capa={capa} entidades={datos[capa.id] || []} /> : null;
+                return Componente ? <Componente key={`${capa.id}|${clavesCapas[capa.id] || ""}`} capa={capa} entidades={datos[capa.id] || []} /> : null;
             })}
         </MapContainer>
     );
