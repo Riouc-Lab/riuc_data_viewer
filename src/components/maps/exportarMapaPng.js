@@ -69,6 +69,7 @@ async function dibujarSvgs(ctx, leafletEl, baseRect, offsetX, offsetY) {
         const pos = obtenerPosicionRelativa(svg, baseRect);
         if (pos.w <= 0 || pos.h <= 0) continue;
         const clon = svg.cloneNode(true);
+        clon.removeAttribute("style");
         clon.setAttribute("xmlns", "http://www.w3.org/2000/svg");
         clon.setAttribute("width", String(pos.w));
         clon.setAttribute("height", String(pos.h));
