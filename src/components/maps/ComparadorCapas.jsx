@@ -2,11 +2,13 @@
 import { useState } from "react";
 import Leyenda from "./Leyenda";
 
-export default function ComparadorCapas({ MapaBase, vista, capaA, capaB, datos, estado }) {
+// onMover (opcional): avisa la vista común para que el enlace de la vista la siga (paso 3).
+export default function ComparadorCapas({ MapaBase, vista, capaA, capaB, datos, estado, onMover }) {
     const [vistaSincronizada, setVistaSincronizada] = useState(null);
 
     const manejarCambioVista = (origen, centro, zoom) => {
         setVistaSincronizada({ origen, centro, zoom });
+        onMover?.(centro, zoom);
     };
 
     const paneles = [

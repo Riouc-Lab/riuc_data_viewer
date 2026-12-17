@@ -1,4 +1,4 @@
-// Exporta el mapa visible junto con título, leyenda y fuente a un archivo PNG.
+// Exporta el mapa visible (uno o dos en modo comparación) junto con título, leyenda y fuente a PNG.
 // Este módulo se carga de forma diferida (dynamic import) solo al pulsar el botón.
 import { elementosLeyenda } from "./utilidadesGeovisor";
 
@@ -43,7 +43,7 @@ function obtenerPosicionRelativa(el, baseRect) {
     };
 }
 
-async function dibujarMosaicos(ctx, leafletEl, baseRect, offsetY) {
+async function dibujarMosaicos(ctx, leafletEl, baseRect, offsetX, offsetY) {
     const tiles = Array.from(leafletEl.querySelectorAll(".leaflet-tile-pane img"));
     await Promise.all(
         tiles.map(async (tile) => {
@@ -53,7 +53,7 @@ async function dibujarMosaicos(ctx, leafletEl, baseRect, offsetY) {
             const imgCors = await cargarImagen(tile.src, true);
             if (imgCors) {
                 try {
-                    ctx.drawImage(imgCors, pos.x, pos.y + offsetY, pos.w, pos.h);
+                    ctx.drawImage(imgCors, pos.x + offsetX, pos.y + offsetY, pos.w, pos.h);
                 } catch {
                     // Ignora mosaicos cuyo servidor no permita lectura en canvas
                 }
@@ -62,7 +62,7 @@ async function dibujarMosaicos(ctx, leafletEl, baseRect, offsetY) {
     );
 }
 
-async function dibujarSvgs(ctx, leafletEl, baseRect, offsetY) {
+async function dibujarSvgs(ctx, leafletEl, baseRect, offsetX, offsetY) {
     const svgs = Array.from(leafletEl.querySelectorAll(".leaflet-overlay-pane svg"));
     const serializador = new XMLSerializer();
     for (const svg of svgs) {
@@ -75,40 +75,40 @@ async function dibujarSvgs(ctx, leafletEl, baseRect, offsetY) {
         const xml = serializador.serializeToString(clon);
         const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
         const img = await cargarImagen(url, false);
-        if (img) ctx.drawImage(img, pos.x, pos.y + offsetY, pos.w, pos.h);
+        if (img) ctx.drawImage(img, pos.x + offsetX, pos.y + offsetY, pos.w, pos.h);
     }
 }
 
-function dibujarCapasCanvas(ctx, leafletEl, baseRect, offsetY) {
+function dibujarCapasCanvas(ctx, leafletEl, baseRect, offsetX, offsetY) {
     const canvases = Array.from(leafletEl.querySelectorAll(".leaflet-overlay-pane canvas"));
     for (const c of canvases) {
         const pos = obtenerPosicionRelativa(c, baseRect);
         if (pos.w <= 0 || pos.h <= 0) continue;
         try {
-            ctx.drawImage(c, pos.x, pos.y + offsetY, pos.w, pos.h);
+            ctx.drawImage(c, pos.x + offsetX, pos.y + offsetY, pos.w, pos.h);
         } catch {
             // Ignora canvas protegido
         }
     }
 }
 
-async function dibujarMarcadores(ctx, leafletEl, baseRect, offsetY) {
+async function dibujarMarcadores(ctx, leafletEl, baseRect, offsetX, offsetY) {
     const imgs = Array.from(leafletEl.querySelectorAll(".leaflet-marker-pane img"));
     for (const marker of imgs) {
         if (!marker.src) continue;
         const pos = obtenerPosicionRelativa(marker, baseRect);
         if (pos.w <= 0 || pos.h <= 0) continue;
         const img = await cargarImagen(marker.src, true);
-        if (img) ctx.drawImage(img, pos.x, pos.y + offsetY, pos.w, pos.h);
+        if (img) ctx.drawImage(img, pos.x + offsetX, pos.y + offsetY, pos.w, pos.h);
     }
 }
 
 function dibujarLeyenda(ctx, capas, x, yMax) {
     const colorFijo = (c) => c.estilo?.relleno || c.estilo?.color;
-    const conLeyenda = capas.filter((c) => c.clasificacion || c.gradiente || colorFijo(c));
+    const conLeyenda = capas.filter((c) => c && (c.clasificacion || c.gradiente || colorFijo(c)));
     if (conLeyenda.length === 0) return;
 
-    const anchoCaja = 230;
+    const anchoCaja = 220;
     const padding = 10;
     const items = [];
     for (const capa of conLeyenda) {
@@ -140,7 +140,7 @@ function dibujarLeyenda(ctx, capas, x, yMax) {
         if (it.tipo === "titulo") {
             ctx.fillStyle = "#111827";
             ctx.font = "600 11px sans-serif";
-            ctx.fillText(it.texto.slice(0, 32), x + padding, cursorY);
+            ctx.fillText(it.texto.slice(0, 30), x + padding, cursorY);
         } else if (it.tipo === "gradiente") {
             const grad = ctx.createLinearGradient(x + padding, 0, x + anchoCaja - padding, 0);
             Object.entries(it.gradiente)
@@ -155,19 +155,24 @@ function dibujarLeyenda(ctx, capas, x, yMax) {
             ctx.strokeRect(x + padding, cursorY - 9, 10, 10);
             ctx.fillStyle = "#374151";
             ctx.font = "11px sans-serif";
-            ctx.fillText(String(it.etiqueta || "").slice(0, 28), x + padding + 16, cursorY);
+            ctx.fillText(String(it.etiqueta || "").slice(0, 26), x + padding + 16, cursorY);
         }
         cursorY += 16;
     }
 }
 
-export async function exportarMapaAPng({ contenedor, config, capasVisibles }) {
-    const leafletEl = contenedor?.querySelector(".leaflet-container");
-    if (!leafletEl) throw new Error("No se encontró el mapa para exportar.");
+function textoFuente(config) {
+    const raw = (config.fichaMetodologica?.fuente || "").replace(/^Ejemplo:\s*/i, "").trim();
+    return raw || config.observatorio || "RIOUC · Universidad Católica de Cuenca";
+}
 
-    const baseRect = leafletEl.getBoundingClientRect();
-    const ancho = Math.max(Math.round(baseRect.width), 320);
-    const altoMapa = Math.max(Math.round(baseRect.height), 240);
+export async function exportarMapaAPng({ contenedor, config, capasVisibles, comparando = false }) {
+    const mapas = Array.from(contenedor?.querySelectorAll(".leaflet-container") || []);
+    if (mapas.length === 0) throw new Error("No se encontró el mapa para exportar.");
+
+    const contRect = contenedor.getBoundingClientRect();
+    const ancho = Math.max(Math.round(contRect.width), 320);
+    const altoMapa = Math.max(Math.round(contRect.height), 240);
     const altoHeader = 64;
     const altoFooter = 54;
 
@@ -190,20 +195,38 @@ export async function exportarMapaAPng({ contenedor, config, capasVisibles }) {
         ctx.fillText(config.observatorio, 16, 46, ancho - 32);
     }
 
-    // Fondo del mapa y capas
+    // Fondo del área de mapas
     ctx.fillStyle = "#e5e7eb";
     ctx.fillRect(0, altoHeader, ancho, altoMapa);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, altoHeader, ancho, altoMapa);
-    ctx.clip();
 
-    await dibujarMosaicos(ctx, leafletEl, baseRect, altoHeader);
-    await dibujarSvgs(ctx, leafletEl, baseRect, altoHeader);
-    dibujarCapasCanvas(ctx, leafletEl, baseRect, altoHeader);
-    await dibujarMarcadores(ctx, leafletEl, baseRect, altoHeader);
-    dibujarLeyenda(ctx, capasVisibles, 12, altoHeader + altoMapa);
-    ctx.restore();
+    for (let i = 0; i < mapas.length; i += 1) {
+        const leafletEl = mapas[i];
+        const mapRect = leafletEl.getBoundingClientRect();
+        const rel = obtenerPosicionRelativa(leafletEl, contRect);
+        const offsetX = rel.x;
+        const offsetY = altoHeader + rel.y;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(offsetX, offsetY, mapRect.width, mapRect.height);
+        ctx.clip();
+
+        await dibujarMosaicos(ctx, leafletEl, mapRect, offsetX, offsetY);
+        await dibujarSvgs(ctx, leafletEl, mapRect, offsetX, offsetY);
+        dibujarCapasCanvas(ctx, leafletEl, mapRect, offsetX, offsetY);
+        await dibujarMarcadores(ctx, leafletEl, mapRect, offsetX, offsetY);
+
+        const capasPanel = comparando ? [capasVisibles[i]].filter(Boolean) : capasVisibles;
+        if (comparando && capasPanel[0]?.nombre) {
+            ctx.fillStyle = "rgba(17, 24, 39, 0.85)";
+            ctx.fillRect(offsetX + 12, offsetY + 10, Math.min(260, mapRect.width - 24), 22);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText(capasPanel[0].nombre.slice(0, 36), offsetX + 20, offsetY + 25);
+        }
+        dibujarLeyenda(ctx, capasPanel, offsetX + 12, offsetY + mapRect.height);
+        ctx.restore();
+    }
 
     // Pie con fuente
     const yFooter = altoHeader + altoMapa;
@@ -211,10 +234,7 @@ export async function exportarMapaAPng({ contenedor, config, capasVisibles }) {
     ctx.fillRect(0, yFooter, ancho, altoFooter);
     ctx.fillStyle = "#e5e7eb";
     ctx.font = "11px sans-serif";
-    const fuente = config.fichaMetodologica?.fuente
-        ? `Fuente: ${config.fichaMetodologica.fuente}`
-        : `Fuente: ${config.observatorio || "RIOUC · Universidad Católica de Cuenca"}`;
-    dibujarCajaTexto(ctx, `${fuente} · RIOUC - UCACUE`, 16, yFooter + 20, ancho - 32, 15);
+    dibujarCajaTexto(ctx, `Fuente: ${textoFuente(config)} · RIOUC - UCACUE`, 16, yFooter + 20, ancho - 32, 15);
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("No se pudo generar la imagen PNG.");
@@ -226,5 +246,5 @@ export async function exportarMapaAPng({ contenedor, config, capasVisibles }) {
     document.body.appendChild(enlace);
     enlace.click();
     enlace.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

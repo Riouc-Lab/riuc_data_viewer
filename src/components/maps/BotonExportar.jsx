@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export default function BotonExportar({ contenedorRef, config, capasVisibles }) {
+export default function BotonExportar({ contenedorRef, config, capasVisibles, comparando = false }) {
     const [exportando, setExportando] = useState(false);
     const [error, setError] = useState("");
 
@@ -14,6 +14,7 @@ export default function BotonExportar({ contenedorRef, config, capasVisibles }) 
                 contenedor: contenedorRef.current,
                 config,
                 capasVisibles,
+                comparando,
             });
         } catch (err) {
             setError(err?.message || "No se pudo exportar la imagen.");
