@@ -102,6 +102,12 @@ export const geovisorPrueba = {
         { titulo: "Empresas por cantón", capa: "empresas-circulos", tipo: "conteo", agruparPor: "canton", columnas: ["Cantón", "Empresas"] },
     ],
 
+    // Filtros por territorio (paso 4): los mismos que tendrán Cañar y Bellavista.
+    filtros: [
+        { id: "canton", etiqueta: "Cantón", capa: "empresas-circulos", campo: "canton" },
+        { id: "nivel", etiqueta: "Nivel de ingreso", capa: "cuadras", campo: "color" },
+    ],
+
     // Prueba de descargas con textos que tienen tildes y "ñ" (cantones de Cañar).
     descarga: {
         capa: "empresas-circulos",

@@ -82,7 +82,7 @@ function propiedadesPermitidas(propiedades, campos) {
 }
 
 // CSV: metadatos, significado de cada campo y la tabla. Devuelve el texto con BOM.
-export function generarCsv(config, entidades, { fecha, separador = SEPARADOR_CSV } = {}) {
+export function generarCsv(config, entidades, { fecha, separador = SEPARADOR_CSV, filtros = [] } = {}) {
     const { campos = [] } = config.descarga || {};
     const meta = metadatosDescarga(config, fecha);
     const fila = (valores) => valores.map((v) => celdaCsv(v, separador)).join(separador);
@@ -94,6 +94,8 @@ export function generarCsv(config, entidades, { fecha, separador = SEPARADOR_CSV
         fila(["Período", meta.periodo || "Sin dato"]),
         fila(["Cómo citar", meta.comoCitar || "Sin dato"]),
         fila(["Descargado", fechaEnTexto(fecha)]),
+        // Solo si hay un filtro activo (paso 4), para que se sepa que el archivo no tiene todo.
+        ...(filtros.length ? [fila(["Filtro", filtros.join("; ")])] : []),
         "",
         fila(["Campo", "Descripción"]),
         ...campos.map((c) => fila([c.etiqueta || c.campo, c.descripcion || ""])),
@@ -105,13 +107,14 @@ export function generarCsv(config, entidades, { fecha, separador = SEPARADOR_CSV
 }
 
 // GeoJSON con los mismos campos y los metadatos en "metadatos".
-export function generarGeoJson(config, entidades, { fecha } = {}) {
+export function generarGeoJson(config, entidades, { fecha, filtros = [] } = {}) {
     const { campos = [] } = config.descarga || {};
     const meta = metadatosDescarga(config, fecha);
     return JSON.stringify({
         type: "FeatureCollection",
         metadatos: {
             ...meta,
+            ...(filtros.length ? { filtro: filtros.join("; ") } : {}),
             campos: campos.map(({ campo, etiqueta, descripcion }) => ({ campo, etiqueta: etiqueta || campo, descripcion: descripcion || "" })),
         },
         features: ordenarEntidades(entidades, campoOrden(config.descarga))

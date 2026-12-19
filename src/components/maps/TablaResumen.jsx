@@ -26,13 +26,15 @@ function calcularFilas(resumen, entidades) {
     return [...grupos.entries()];
 }
 
-export default function TablaResumen({ resumen, entidades }) {
+// "entidades" ya viene filtrada; "filtros" son los textos del filtro activo de su capa.
+export default function TablaResumen({ resumen, entidades, filtros = [] }) {
     return (
         <details className="rounded border border-gray-600">
             <summary className="cursor-pointer rounded bg-red-600 px-3 py-2 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300">
                 {resumen.titulo}
             </summary>
             <div className="p-3 text-sm">
+                {filtros.length > 0 && <p className="mb-2 text-xs italic text-gray-400">Filtro: {filtros.join("; ")}</p>}
                 {resumen.tipo === "total" ? (
                     <p className="text-lg font-semibold">{formatearValor(calcularTotal(resumen, entidades), resumen.formato)}</p>
                 ) : (
