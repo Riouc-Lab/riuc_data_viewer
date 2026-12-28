@@ -3,7 +3,10 @@ import { useState } from "react";
 import Leyenda from "./Leyenda";
 
 // onMover (opcional): avisa la vista común para que el enlace de la vista la siga (paso 3).
-export default function ComparadorCapas({ MapaBase, vista, capaA, capaB, datos, estado, onMover }) {
+// datos llega ya filtrado; filtrosPorCapa y clavesCapas son los del filtro por territorio (paso 4).
+export default function ComparadorCapas({
+    MapaBase, vista, capaA, capaB, datos, estado, onMover, filtrosPorCapa = {}, clavesCapas = {},
+}) {
     const [vistaSincronizada, setVistaSincronizada] = useState(null);
 
     const manejarCambioVista = (origen, centro, zoom) => {
@@ -36,10 +39,11 @@ export default function ComparadorCapas({ MapaBase, vista, capaA, capaB, datos, 
                             datos={datos}
                             vistaSincronizada={vistaSincronizada}
                             alCambiarVista={manejarCambioVista}
+                            clavesCapas={clavesCapas}
                         />
                         {estado === "listo" && capa && datos[capa.id] && (
                             <div className="absolute bottom-8 left-2 z-[1000]">
-                                <Leyenda capas={[capa]} />
+                                <Leyenda capas={[capa]} datos={datos} filtrosPorCapa={filtrosPorCapa} />
                             </div>
                         )}
                     </div>
